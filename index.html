@@ -1,0 +1,2508 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0a2342">
+<title>Agni's Case Report Suite</title>
+<link rel="icon" type="image/png" href="https://i.imgur.com/x855qsN.png" />
+<link rel="shortcut icon" type="image/png" href="https://i.imgur.com/x855qsN.png" />
+<style>
+:root[data-theme="light"]{--bg:#f4f6fa;--surface:#fff;--surface-2:#f9fafb;--text:#0f172a;--text-muted:#475569;--text-dim:#94a3b8;--border:#e2e8f0;--border-strong:#cbd5e1;--primary:#0a2342;--primary-l:#1b3a5c;--primary-fg:#fff;--accent:#2563eb;--danger:#dc2626;--danger-bg:#fef2f2;--danger-border:#fecaca;--success:#059669;--success-bg:#ecfdf5;--warn:#b45309;--warn-bg:#fef3c7;--warn-border:#fde68a;--shadow-sm:0 1px 2px rgba(15,23,42,.06);--shadow-md:0 4px 12px rgba(15,23,42,.08);--shadow-lg:0 10px 30px rgba(15,23,42,.1);--paper-bg:#fff;--paper-text:#0f172a}
+:root[data-theme="dark"]{--bg:#0b1220;--surface:#111c33;--surface-2:#16223d;--text:#e2e8f0;--text-muted:#94a3b8;--text-dim:#64748b;--border:#1e2d4a;--border-strong:#334155;--primary:#3b82f6;--primary-l:#60a5fa;--primary-fg:#fff;--accent:#60a5fa;--danger:#ef4444;--danger-bg:#3a1a1a;--danger-border:#7f1d1d;--success:#10b981;--success-bg:#132a1f;--warn:#fbbf24;--warn-bg:#3a2a10;--warn-border:#5a3f10;--shadow-sm:0 1px 2px rgba(0,0,0,.3);--shadow-md:0 4px 12px rgba(0,0,0,.4);--shadow-lg:0 10px 30px rgba(0,0,0,.5);--paper-bg:#f8fafc;--paper-text:#0f172a}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{overflow-x:hidden}
+body{font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.55;min-height:100vh;overflow-wrap:break-word;transition:background .25s,color .25s}
+button{font-family:inherit;cursor:pointer;transition:all .15s}
+button:disabled{opacity:.5;cursor:not-allowed}
+input,textarea,select{font-family:inherit}
+body.modal-open{overflow:hidden}
+
+/* AUTH */
+#authScreen{display:none;min-height:100vh;align-items:center;justify-content:center;padding:1.5rem;background:var(--bg)}
+#authScreen.active{display:flex}
+.auth-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow-lg);max-width:440px;width:100%;padding:2.5rem 2rem;text-align:center}
+.auth-card .logo{width:64px;height:64px;border-radius:14px;object-fit:cover;margin-bottom:1rem;display:inline-block}
+.auth-card h1{font-size:1.4rem;font-weight:700;color:var(--text);margin-bottom:.35rem}
+.auth-card .sub{color:var(--text-muted);font-size:.9rem;margin-bottom:1.75rem}
+.auth-input{width:100%;padding:.75rem .9rem;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);color:var(--text);font-size:.95rem;margin-bottom:.75rem}
+.auth-input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+.auth-btn{width:100%;padding:.75rem 1rem;border:none;border-radius:10px;background:var(--primary);color:var(--primary-fg);font-size:.95rem;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:.5rem}
+.auth-btn:hover:not(:disabled){background:var(--primary-l)}
+.auth-error{margin-top:1rem;padding:.7rem;background:var(--danger-bg);border:1px solid var(--danger-border);color:var(--danger);border-radius:8px;font-size:.85rem;display:none}
+.auth-error.show{display:block}
+.auth-spinner{display:none;width:20px;height:20px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}
+.auth-spinner.show{display:inline-block}
+@keyframes spin{100%{transform:rotate(360deg)}}
+.auth-footer{margin-top:1.5rem;font-size:.78rem;color:var(--text-dim);line-height:1.5}
+.auth-footer a{color:var(--accent);text-decoration:none}
+.auth-footer a:hover{text-decoration:underline}
+
+/* HEADER */
+header{background:var(--surface);border-bottom:1px solid var(--border);padding:.85rem 1.5rem;display:flex;align-items:center;justify-content:space-between;gap:.75rem;position:sticky;top:0;z-index:50;box-shadow:var(--shadow-sm)}
+.brand{display:flex;align-items:center;gap:.65rem;cursor:pointer}
+.brand-mark-img{width:32px;height:32px;border-radius:8px;object-fit:cover;flex-shrink:0}
+.brand-text h1{font-size:1.05rem;font-weight:700;color:var(--text);line-height:1.15}
+.brand-text .sub{font-size:.7rem;color:var(--text-muted);margin-top:1px}
+.h-nav{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap}
+.h-nav button{background:transparent;border:none;color:var(--text-muted);padding:.45rem .8rem;border-radius:8px;font-size:.85rem;font-weight:500}
+.h-nav button:hover{background:var(--surface-2);color:var(--text)}
+.h-nav button.active{background:var(--primary);color:var(--primary-fg)}
+.h-actions{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
+.icon-btn{background:transparent;border:1px solid var(--border);color:var(--text-muted);width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center}
+.icon-btn:hover{background:var(--surface-2);color:var(--text)}
+.icon-btn svg{width:18px;height:18px}
+.user-chip{display:inline-flex;align-items:center;gap:.4rem;padding:.35rem .6rem .35rem .35rem;border:1px solid var(--border);border-radius:20px;background:var(--surface);font-size:.78rem;color:var(--text)}
+.user-chip img{width:22px;height:22px;border-radius:50%;display:block}
+.signout-btn{background:transparent;border:1px solid var(--border);color:var(--text-muted);padding:.4rem .8rem;border-radius:8px;font-size:.78rem;font-weight:500}
+.signout-btn:hover{background:var(--surface-2);color:var(--text)}
+
+/* VIEWS */
+.view{display:none;max-width:1024px;margin:0 auto;padding:1.75rem 1.25rem;width:100%}
+.view.active{display:block}
+
+/* HERO */
+.hero{padding:3rem 1rem 2rem;text-align:center;max-width:760px;margin:0 auto}
+.hero h2{font-size:2.35rem;font-weight:800;letter-spacing:-.02em;line-height:1.15;color:var(--text);margin-bottom:1rem}
+.hero h2 span{color:var(--primary)}
+.hero p{font-size:1.05rem;color:var(--text-muted);max-width:560px;margin:0 auto 2rem}
+.hero-actions{display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap;margin-bottom:.75rem}
+.hero-actions .btn-primary,.hero-actions .btn-ghost{padding:.75rem 1.6rem;font-size:.95rem;border-radius:10px}
+.intro-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;max-width:900px;margin:2rem auto;padding:0 1rem}
+.intro-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.6rem 1.4rem;cursor:pointer;transition:all .2s;text-align:left;box-shadow:var(--shadow-sm)}
+.intro-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg);border-color:var(--primary)}
+.intro-card .icon{width:44px;height:44px;border-radius:10px;background:var(--surface-2);display:flex;align-items:center;justify-content:center;margin-bottom:1rem;font-size:1.4rem}
+.intro-card h3{font-size:1.1rem;font-weight:700;color:var(--text);margin-bottom:.4rem}
+.intro-card p{font-size:.9rem;color:var(--text-muted);line-height:1.5}
+
+/* DASHBOARD */
+.dash-head{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap}
+.dash-head h2{font-size:1.5rem;font-weight:700;color:var(--text)}
+.dash-head p{color:var(--text-muted);font-size:.9rem;margin-top:.25rem}
+.btn-primary{background:var(--primary);color:var(--primary-fg);border:none;padding:.65rem 1.2rem;border-radius:8px;font-size:.9rem;font-weight:600;display:inline-flex;align-items:center;gap:.4rem}
+.btn-primary:hover{background:var(--primary-l)}
+.btn-ghost{background:transparent;color:var(--text);border:1px solid var(--border);padding:.55rem 1rem;border-radius:8px;font-size:.85rem;font-weight:500}
+.btn-ghost:hover{background:var(--surface-2)}
+.dash-tools{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin-bottom:1.25rem}
+.search-box{flex:1;min-width:200px;position:relative}
+.search-box input{width:100%;padding:.6rem .8rem .6rem 2.2rem;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.search-box input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+.search-box svg{position:absolute;left:.7rem;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--text-dim)}
+
+.reports-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1rem}
+.report-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.2rem;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;gap:.75rem;transition:transform .2s, box-shadow .2s}
+.report-card:hover{box-shadow:var(--shadow-md);border-color:var(--border-strong);transform:translateY(-2px)}
+.report-card h3{font-size:1.05rem;font-weight:600;color:var(--text);line-height:1.3;overflow-wrap:anywhere}
+.report-card .meta{font-size:.75rem;color:var(--text-dim)}
+.report-card .actions{display:flex;gap:.35rem;flex-wrap:wrap;margin-top:auto;padding-top:.6rem;border-top:1px solid var(--border)}
+.report-card .actions button {flex:1;padding:.45rem .55rem;font-size:.78rem;border-radius:6px;background:var(--surface-2);border:1px solid var(--border);color:var(--text);font-weight:500;min-width:0;display:flex;align-items:center;justify-content:center;}
+.report-card .actions button:hover{background:var(--border)}
+.report-card .actions button.danger{background:var(--danger-bg);border-color:var(--danger-border);color:var(--danger)}
+.report-card .actions button.danger:hover{background:var(--danger);color:#fff}
+
+/* DROPDOWN */
+.dropdown { position: relative; flex: 1; display: inline-block; }
+.dropdown .dropbtn { width: 100%; padding: .45rem .55rem; font-size: .78rem; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); font-weight: 500; display: flex; align-items: center; justify-content: center; gap: 4px; }
+.dropdown .dropbtn:hover { background: var(--border); }
+.dropdown-content { display: none; position: absolute; bottom: 100%; left: 0; background: var(--surface); min-width: 120px; box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.15); border-radius: 8px; border: 1px solid var(--border); z-index: 100; margin-bottom: 4px; overflow: hidden; flex-direction: column; }
+.dropdown-content button { width: 100%; padding: .6rem 1rem; font-size: .8rem; background: transparent; border: none; text-align: left; cursor: pointer; color: var(--text); border-radius: 0; border-bottom: 1px solid var(--border); }
+.dropdown-content button:last-child { border-bottom: none; }
+.dropdown-content button:hover { background: var(--surface-2); color: var(--primary); }
+.dropdown.show .dropdown-content { display: flex; }
+
+.empty-state{text-align:center;padding:4rem 1.5rem;background:var(--surface);border:1px dashed var(--border-strong);border-radius:12px}
+.empty-state .icon{font-size:2.5rem;margin-bottom:.75rem;opacity:.5}
+.empty-state h3{font-size:1.1rem;font-weight:600;margin-bottom:.4rem}
+.empty-state p{color:var(--text-muted);font-size:.9rem;margin-bottom:1.25rem}
+
+/* FORM */
+.form-topbar{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-bottom:1rem;flex-wrap:wrap}
+.form-topbar .left{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.form-topbar h2{font-size:1.1rem;font-weight:600}
+.form-topbar .right{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.save-indicator{display:inline-flex;align-items:center;gap:.35rem;font-size:.75rem;font-weight:600;padding:.3rem .6rem;border-radius:6px;transition:all .3s}
+.save-indicator.saved{color:var(--success);background:var(--success-bg)}
+.save-indicator.dirty{color:var(--warn);background:var(--warn-bg)}
+.save-indicator svg{width:14px;height:14px}
+.autosave-status{font-size:.72rem;color:var(--text-dim);display:inline-flex;align-items:center;gap:.35rem;padding:.3rem .6rem;border-radius:6px;background:var(--surface-2);border:1px solid var(--border);transition:opacity 0.3s; opacity:0;}
+.autosave-status.show { opacity: 1; }
+.autosave-status .pulse{width:6px;height:6px;border-radius:50%;background:var(--success);animation:pulse 1.5s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.btn-save{background:var(--success);color:#fff;border:none;padding:.5rem 1rem;border-radius:8px;font-size:.85rem;font-weight:600}
+.btn-save:hover{filter:brightness(1.1)}
+.btn-back{background:transparent;border:1px solid var(--border);color:var(--text-muted);padding:.45rem .85rem;border-radius:8px;font-size:.82rem;display:inline-flex;align-items:center;gap:.3rem}
+.btn-back:hover{background:var(--surface-2);color:var(--text)}
+.progress-wrap{margin-bottom:1rem;display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}
+.progress-label{font-size:.75rem;color:var(--text-muted);font-weight:500;white-space:nowrap}
+.progress-bar{flex:1;min-width:120px;height:6px;background:var(--border);border-radius:3px;overflow:hidden}
+.progress-bar .fill{height:100%;background:var(--success);border-radius:3px;transition:width .4s ease}
+.section-nav{display:flex;gap:.35rem;margin-bottom:1rem;overflow-x:auto;padding-bottom:.35rem;scrollbar-width:thin}
+.section-nav::-webkit-scrollbar{height:4px}
+.section-nav::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:2px}
+.section-nav button{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:.4rem .9rem;font-size:.78rem;color:var(--text-muted);white-space:nowrap;flex-shrink:0;font-weight:500;display:inline-flex;align-items:center;gap:.35rem}
+.section-nav button:hover{background:var(--surface-2);color:var(--text)}
+.section-nav button.active{background:var(--primary);color:var(--primary-fg);border-color:var(--primary)}
+.section-nav button .dot{width:6px;height:6px;border-radius:50%;background:var(--success);flex-shrink:0}
+.section-nav button.active .dot{background:#fff}
+.section-nav button:not(.filled) .dot{display:none}
+.section-panel{display:none;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.5rem;box-shadow:var(--shadow-sm)}
+.section-panel.active{display:block}
+.section-panel h3{font-size:1.05rem;font-weight:700;color:var(--text);margin-bottom:.4rem;padding-bottom:.6rem;border-bottom:1px solid var(--border)}
+.section-panel .desc{font-size:.85rem;color:var(--text-muted);margin-bottom:1.2rem;line-height:1.5;padding-bottom:.6rem;border-bottom:1px dashed var(--border)}
+.field-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:.9rem 1rem}
+.field{display:flex;flex-direction:column;gap:.3rem;min-width:0}
+.field.full{grid-column:1/-1}
+.field label{font-size:.78rem;font-weight:600;color:var(--text-muted)}
+.field input,.field select,.field textarea{font-size:.88rem;padding:.55rem .7rem;border:1px solid var(--border);border-radius:8px;background:var(--surface-2);color:var(--text);width:100%;min-width:0}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--accent);background:var(--surface);box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+.field textarea{min-height:80px;resize:vertical}
+.subheading{grid-column:1/-1;font-size:.85rem;font-weight:700;color:var(--primary);margin:.5rem 0 .1rem;padding-bottom:.25rem;border-bottom:1px solid var(--border)}
+.repeat-entry{display:flex;gap:.5rem;margin-bottom:.5rem;align-items:flex-start;flex-wrap:wrap}
+.repeat-entry input[type="text"]{flex:0 0 160px}
+.repeat-entry textarea{flex:1 1 200px;min-height:44px}
+.repeat-entry .rm{background:var(--danger-bg);border:1px solid var(--danger-border);color:var(--danger);padding:.4rem .65rem;border-radius:6px;font-size:.75rem;font-weight:500}
+.repeat-entry .rm:hover{background:var(--danger);color:#fff}
+.siblings-row input[type="text"]{flex:0 0 200px}
+.siblings-row textarea{min-height:40px}
+.btn-add{background:var(--surface-2);border:1px dashed var(--border-strong);color:var(--accent);padding:.5rem .85rem;border-radius:8px;font-size:.82rem;font-weight:500}
+.btn-add:hover{background:var(--border);border-color:var(--accent)}
+.genogram-preview{margin-top:.5rem}
+.genogram-preview img{max-width:100%;max-height:180px;border:1px solid var(--border);border-radius:8px;display:block}
+.genogram-preview button{margin-top:.4rem;font-size:.75rem;background:var(--danger-bg);border:1px solid var(--danger-border);color:var(--danger);padding:.3rem .6rem;border-radius:6px}
+.form-footer{display:flex;justify-content:space-between;align-items:center;gap:.75rem;margin-top:1.25rem;flex-wrap:wrap}
+.form-footer .right{display:flex;gap:.5rem;margin-left:auto}
+.btn-prev{background:var(--surface);border:1px solid var(--border);color:var(--text-muted);padding:.6rem 1.2rem;border-radius:8px;font-size:.88rem;font-weight:500}
+.btn-prev:hover:not(:disabled){background:var(--surface-2);color:var(--text)}
+.btn-next{background:var(--primary);color:var(--primary-fg);border:none;padding:.6rem 1.5rem;border-radius:8px;font-size:.88rem;font-weight:600}
+.btn-next:hover{background:var(--primary-l)}
+.btn-next.create{background:var(--success)}
+
+/* PREVIEW */
+.preview-topbar{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-bottom:1rem;flex-wrap:wrap}
+.preview-topbar h2{font-size:1.1rem;font-weight:600}
+.preview-paper{background:var(--paper-bg);color:var(--paper-text);border-radius:12px;box-shadow:var(--shadow-lg);padding:2.5rem 2rem;max-width:100%}
+.report-body{font-family:"Times New Roman",Times,serif;font-size:12pt;line-height:1.5;color:#0a0a0a;overflow-wrap:break-word}
+.report-body .report-title{font-size:14pt;font-weight:700;margin:0 0 1em;text-align:center}
+.report-body h1{font-size:14pt;font-weight:700;margin:1.2em 0 .4em;text-align:left}
+.report-body h3{font-size:12pt;font-weight:700;font-style:italic;margin:.8em 0 .25em;text-align:left}
+.report-body p{margin:0 0 .5em;text-align:justify}
+.report-body .field-line{margin:0 0 .3em;text-align:left}
+.report-body .label{font-weight:700}
+.report-body ul{margin:.2em 0 .7em 1.4em;padding:0}
+.report-body li{margin-bottom:.2em;text-align:left}
+.report-body .genogram-img{max-width:100%;height:auto;display:block;margin:.5em 0;border-radius:4px}
+
+/* ABOUT */
+.about-wrap{max-width:760px;margin:0 auto}
+.about-wrap h2{font-size:1.75rem;font-weight:700;margin-bottom:.5rem}
+.about-wrap .lead{color:var(--text-muted);font-size:1rem;margin-bottom:2rem}
+.about-section{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin-bottom:1.25rem;box-shadow:var(--shadow-sm)}
+.about-section h3{font-size:1.1rem;font-weight:700;margin-bottom:.9rem;display:flex;align-items:center;gap:.5rem}
+.about-section h3 .num{background:var(--primary);color:var(--primary-fg);width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:700;flex-shrink:0}
+.about-section ol,.about-section ul{margin-left:1.4rem}
+.about-section li{margin-bottom:.6rem;font-size:.92rem;line-height:1.55}
+.about-section p{font-size:.92rem;line-height:1.6;margin-bottom:.6rem}
+.about-section .warn-inline{background:var(--warn-bg);border:1px solid var(--warn-border);border-radius:8px;padding:.85rem 1rem;margin-top:.75rem;color:var(--text);font-size:.88rem;line-height:1.6}
+.about-section .warn-inline strong{color:var(--warn)}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(10,15,30,.6);backdrop-filter:blur(2px);z-index:200;display:none;align-items:center;justify-content:center;padding:1.25rem}
+.modal-overlay.active{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow-lg);max-width:440px;width:100%;padding:1.5rem;transform:scale(0.95);transition:transform .2s}
+.modal-overlay.active .modal{transform:scale(1)}
+.modal h3{font-size:1.1rem;font-weight:700;margin-bottom:.6rem}
+.modal p{font-size:.92rem;color:var(--text-muted);line-height:1.55;margin-bottom:1rem}
+.modal .modal-actions{display:flex;gap:.5rem;justify-content:flex-end;flex-wrap:wrap;margin-top:1rem}
+.modal .modal-actions button{padding:.55rem 1.1rem;border-radius:8px;font-size:.88rem;font-weight:600}
+.modal .btn-cancel{background:var(--surface-2);border:1px solid var(--border);color:var(--text)}
+.modal .btn-ok{background:var(--primary);color:var(--primary-fg);border:none}
+.modal .btn-ok.danger{background:var(--danger)}
+
+/* GENOGRAM MODAL IFRAME */
+#genogramModal { padding: 0; align-items: stretch; justify-content: stretch; background: rgba(10,15,30,.85); z-index: 300; }
+#genogramIframe { width: 100%; height: 100%; border: none; background: #f4f6fa; }
+
+/* FOOTER + TOAST */
+.app-footer{text-align:center;padding:1.5rem 1rem;color:var(--text-dim);font-size:.78rem;border-top:1px solid var(--border);margin-top:2rem;line-height:1.8}
+.app-footer a{color:var(--accent);text-decoration:none}
+.app-footer a:hover{text-decoration:underline}
+#toast{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%) translateY(150%);background:var(--text);color:var(--bg);padding:.7rem 1.4rem;border-radius:10px;font-size:.88rem;font-weight:500;box-shadow:var(--shadow-lg);opacity:0;pointer-events:none;transition:all .3s cubic-bezier(0.68, -0.55, 0.265, 1.55);z-index:1000;max-width:90vw;text-align:center}
+#toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+
+@media(max-width:720px){
+  header{padding:.7rem 1rem;flex-wrap:wrap}
+  .brand-text h1{font-size:.95rem}
+  .brand-text .sub{display:none}
+  .h-nav{order:3;width:100%;justify-content:center;border-top:1px solid var(--border);padding-top:.6rem;margin-top:.6rem}
+  .view{padding:1.25rem .85rem}
+  .hero h2{font-size:1.65rem}
+  .field-grid{grid-template-columns:1fr}
+  .section-panel{padding:1.1rem}
+  .preview-paper{padding:1.5rem 1rem}
+  .report-body{font-size:11pt}
+  .repeat-entry input[type="text"]{flex:1 1 100%}
+  .siblings-row input[type="text"]{flex:1 1 100%}
+  .form-footer .right{margin-left:0;width:100%}
+  .form-footer .right .btn-next{flex:1}
+  .user-chip .email{display:none}
+  .auth-card{padding:2rem 1.5rem}
+  .report-card .actions{flex-direction:column}
+  .dropdown { width: 100%; }
+}
+</style>
+</head>
+<body>
+
+<!-- AUTH -->
+<div id="authScreen" class="active">
+  <div class="auth-card">
+    <img src="https://i.imgur.com/x855qsN.png" class="logo" alt="Logo">
+    <h1>Agni's Case Report Suite</h1>
+    <p class="sub">Sign in to continue</p>
+    <input type="email" id="loginEmail" class="auth-input" placeholder="Enter your email address" autocomplete="email">
+    <button id="loginBtn" class="auth-btn">
+      <span id="loginBtnText">Continue with Google</span>
+      <span id="loginSpinner" class="auth-spinner"></span>
+    </button>
+    <div id="authError" class="auth-error"></div>
+    <div class="auth-footer">
+      Access is restricted to approved emails. For queries, contact <a href="mailto:agnitechspark@gmail.com">agnitechspark@gmail.com</a>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="appScreen" style="display:none">
+
+<header>
+  <div class="brand" id="brandHome">
+    <img src="https://i.imgur.com/x855qsN.png" class="brand-mark-img" alt="Logo">
+    <div class="brand-text"><h1>Agni's Case Report Suite</h1><div class="sub">Clinical documentation · AgniTechSpark</div></div>
+  </div>
+  <nav class="h-nav">
+    <button data-nav="home" class="active">Home</button>
+    <button data-nav="dashboard">Dashboard</button>
+    <button data-nav="about">About</button>
+  </nav>
+  <div class="h-actions" id="userActions"></div>
+</header>
+
+<main id="home" class="view active">
+  <section class="hero">
+    <h2>Write clinical case reports <span>without the busywork</span>.</h2>
+    <p>A structured workspace for psychologists for creating case reports and Mental Status Examination reports, complete with a built-in clinical genogram maker.</p>
+    <div class="hero-actions">
+      <button class="btn-primary" id="heroNewReport">Create New Report</button>
+      <button class="btn-ghost" id="heroDashboard">View Dashboard →</button>
+    </div>
+  </section>
+  <div class="intro-grid">
+    <div class="intro-card" data-goto="new">
+      <div class="icon">📝</div>
+      <h3>Create New Report</h3>
+      <p>22 structured sections, auto-save every 5 seconds, one-click Word export, and an inbuilt Genogram maker.</p>
+    </div>
+    <div class="intro-card" data-goto="dashboard">
+      <div class="icon">🗂️</div>
+      <h3>Dashboard</h3>
+      <p>View, edit, download, or delete your saved reports. Export all as JSON for backup.</p>
+    </div>
+    <div class="intro-card" data-goto="about">
+      <div class="icon">ℹ️</div>
+      <h3>About</h3>
+      <p>How to use the suite and where your data is stored.</p>
+    </div>
+  </div>
+</main>
+
+<main id="dashboard" class="view">
+  <div class="dash-head">
+    <div>
+      <h2>Saved Reports</h2>
+      <p>All reports are stored on this device only. Export regularly for safety.</p>
+    </div>
+    <button class="btn-primary" id="btnNewReport">New Report</button>
+  </div>
+  
+  <div class="dash-tools">
+    <div class="search-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+      <input type="text" id="searchReports" placeholder="Search reports…">
+    </div>
+    <button class="btn-ghost" id="btnBackupAll" title="Download all reports + draft as one JSON file">Export All (JSON)</button>
+    <button class="btn-ghost" id="btnRestoreAll" title="Import reports from a JSON backup file">Import JSON</button>
+    <input type="file" id="restoreInput" accept=".json,application/json" hidden>
+  </div>
+  <div id="reportsGrid" class="reports-grid"></div>
+  <div id="emptyState" class="empty-state" style="display:none">
+    <div class="icon">📋</div>
+    <h3>No local reports yet</h3>
+    <p>Create your first case report to get started.</p>
+    <button class="btn-primary" id="btnEmptyNew">Create New Report</button>
+  </div>
+</main>
+
+<main id="formView" class="view">
+  <div class="form-topbar">
+    <div class="left">
+      <button class="btn-back" id="btnBackDash" tabindex="-1">← Dashboard</button>
+      <h2 id="formTitle">New Case Report</h2>
+      <span class="save-indicator" id="saveIndicator"></span>
+      <span class="autosave-status" id="autosaveStatus">
+        <span class="pulse"></span> Auto-saving...
+      </span>
+    </div>
+    <div class="right"><button class="btn-save" id="btnSaveReport" title="Save (Ctrl+S)">Save Report</button></div>
+  </div>
+  <div class="progress-wrap">
+    <span class="progress-label" id="progressLabel">0 of 22 sections filled</span>
+    <div class="progress-bar"><div class="fill" id="progressFill" style="width:0%"></div></div>
+  </div>
+  <nav class="section-nav" id="sectionNav"></nav>
+  <div id="sectionPanels"></div>
+  <div class="form-footer">
+    <div><button class="btn-prev" id="btnPrev" tabindex="-1">← Previous</button></div>
+    <div class="right"><button class="btn-next" id="btnNext">Next →</button></div>
+  </div>
+</main>
+
+<main id="previewView" class="view">
+  <div class="preview-topbar">
+    <div style="display:flex;align-items:center;gap:.75rem;flex-wrap:wrap">
+      <button class="btn-back" id="btnBackForm">← Back</button>
+      <h2>Report Preview</h2>
+    </div>
+    <button class="btn-primary" id="btnDownloadDocx">Download Word Document</button>
+  </div>
+  <div class="preview-paper"><div id="reportBody" class="report-body"></div></div>
+</main>
+
+<main id="about" class="view">
+  <div class="about-wrap">
+    <h2>About Agni's Case Report Suite</h2>
+    <p class="lead">A structured workspace for psychologists for creating case reports and Mental Status Examination reports.</p>
+
+    <section class="about-section">
+      <h3><span class="num">1</span>How to Use</h3>
+      <ol>
+        <li>Sign in with an approved Google account.</li>
+        <li>Click <strong>Create New Report</strong> and fill in sections using the horizontal nav.</li>
+        <li>Your work auto-saves directly to your Dashboard every 5 seconds as you type.</li>
+        <li>In Section 6 (Family History), click <strong>Create Genogram</strong> to design a custom clinical diagram directly inside the app. No third-party tools are needed—it's all built-in.</li>
+        <li>On the last section, click <strong>Create Report</strong> to preview and download as Word.</li>
+        <li>Use <strong>Export All (JSON)</strong> on the Dashboard to back up everything into a single file.</li>
+      </ol>
+    </section>
+
+    <section class="about-section">
+      <h3><span class="num">2</span>Where Your Data Is Stored</h3>
+      <p>For security reasons, all reports are stored <strong>only on this device</strong>, in your browser's local storage. They never leave your browser — nothing is uploaded to any server, and <strong>even the developer cannot see your data</strong>.</p>
+      <div class="warn-inline">
+        <strong>Important:</strong> Clearing your browser's cache or cookies, or using a private/incognito window, will erase all reports. If you need to preserve them, use <strong>Export All (JSON)</strong> on the Dashboard and keep the file safe. You can re-import it later with <strong>Import JSON</strong>.
+      </div>
+      <p style="margin-top:1rem">If you are using a shared computer, delete reports before leaving, or export and use a private window.</p>
+    </section>
+  </div>
+</main>
+
+<footer class="app-footer">
+  <div class="copyright">© 2026 AgniTechSpark. All rights reserved.</div>
+  <div class="email">For queries: <a href="mailto:agnitechspark@gmail.com">agnitechspark@gmail.com</a></div>
+</footer>
+</div><!-- /appScreen -->
+
+<div id="modalOverlay" class="modal-overlay"><div class="modal">
+  <h3 id="modalTitle">Confirm</h3>
+  <p id="modalMessage"></p>
+  <div class="modal-actions">
+    <button class="btn-cancel" id="modalCancel">Cancel</button>
+    <button class="btn-ok" id="modalOk">OK</button>
+  </div>
+</div></div>
+
+<!-- GENOGRAM MODAL IFRAME -->
+<div id="genogramModal" class="modal-overlay">
+  <iframe id="genogramIframe"></iframe>
+</div>
+
+<div id="toast"></div>
+
+<!-- TEMPLATE FOR GENOGRAM MAKER -->
+<template id="geno-template">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Advanced Clinical Genogram Generator</title>
+<link rel="icon" type="image/png" href="https://i.imgur.com/x855qsN.png" />
+<style>
+    :root {
+        --bg: #f4f6fa; --surface: #ffffff; --text: #0f172a; --text-muted: #475569;
+        --border: #e2e8f0; --primary: #0a2342; --primary-hover: #1b3a5c;
+        --accent: #2563eb; --danger: #dc2626; --success: #059669;
+        --shadow: 0 4px 12px rgba(15, 23, 42, 0.08); --shadow-lg: 0 10px 30px rgba(15, 23, 42, 0.1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif; background: var(--bg); color: var(--text); height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
+    
+    /* Header */
+    .header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 1rem; display: flex; justify-content: space-between; align-items: center; box-shadow: var(--shadow); z-index: 10; flex-wrap: wrap; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 0.8rem; }
+    .brand img { width: 38px; height: 38px; border-radius: 8px; object-fit: cover; }
+    .brand-text { display: flex; flex-direction: column; }
+    .brand h1 { font-size: 1.2rem; color: var(--primary); margin: 0; line-height: 1.1; }
+    .brand .sponsor { font-size: 0.75rem; color: var(--text-muted); font-weight: normal; margin-top: 2px; }
+    .header-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+    
+    /* Layout */
+    .container { display: flex; flex: 1; overflow: hidden; }
+    
+    /* Sidebar */
+    .sidebar { width: 420px; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; overflow-y: auto; box-shadow: var(--shadow); z-index: 5; flex-shrink: 0; }
+    .tabs { display: flex; background: #f1f5f9; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+    .tab { flex: 1; padding: 0.8rem 0; text-align: center; font-size: 0.85rem; font-weight: 600; color: var(--text-muted); cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.2s; min-width: 50%; }
+    .tab:hover { background: #e2e8f0; }
+    .tab.active { color: var(--primary); border-bottom-color: var(--primary); background: var(--surface); }
+    .tab-content { display: none; padding: 1.5rem; }
+    .tab-content.active { display: block; }
+    
+    /* Forms */
+    .form-group { margin-bottom: 1rem; }
+    .form-row { display: flex; gap: 1rem; margin-bottom: 1rem; }
+    .form-row > * { flex: 1; }
+    label { font-size: 0.8rem; font-weight: 600; color: var(--text-muted); margin-bottom: 0.3rem; display: block; }
+    input, select { width: 100%; padding: 0.6rem; border: 1px solid var(--border); border-radius: 6px; font-family: inherit; font-size: 0.9rem; background: #f9fafb; color: var(--text); }
+    input:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1); background: #fff; }
+    
+    /* Buttons */
+    button.btn { font-family: inherit; cursor: pointer; transition: all 0.2s; border-radius: 6px; font-weight: 600; padding: 0.7rem 1rem; font-size: 0.9rem; border: none; display: flex; align-items: center; justify-content: center; gap: 0.5rem; }
+    .btn-add { background: var(--primary); color: #fff; margin-bottom: 0.5rem; width: 100%; }
+    .btn-add:hover { background: var(--primary-hover); }
+    .btn-link { background: var(--accent); color: #fff; width: 100%; }
+    .btn-link:hover { background: #1d4ed8; }
+    .btn-cancel-edit { background: #fee2e2; color: var(--danger); border: 1px solid #fca5a5; display: none; }
+    .btn-cancel-edit:hover { background: #fca5a5; }
+    .btn-download { background: var(--text-muted); color: #fff; width: auto; padding: 0.7rem 1rem; }
+    .btn-download:hover { filter: brightness(0.9); }
+    .btn-upload { background: var(--primary); color: #fff; }
+    .btn-exit { background: var(--danger); color: #fff; }
+    
+    /* Lists */
+    .list-item { display: flex; flex-direction: column; padding: 0.8rem; background: #f8fafc; border: 1px solid var(--border); border-radius: 6px; margin-bottom: 0.5rem; font-size: 0.85rem; }
+    .list-item-header { display: flex; justify-content: space-between; align-items: center; width: 100%; }
+    .list-item .info { flex: 1; }
+    .list-item strong { color: var(--primary); display: block; }
+    .list-item span { color: var(--text-muted); font-size: 0.75rem; }
+    .list-actions { display: flex; gap: 0.3rem; }
+    .btn-edit-item, .btn-remove { background: #e2e8f0; color: var(--text); border: none; padding: 0.3rem 0.6rem; border-radius: 4px; cursor: pointer; font-size: 0.75rem; font-weight: 600; }
+    .btn-edit-item:hover { background: #cbd5e1; }
+    .btn-remove { background: #fee2e2; color: var(--danger); }
+    .btn-remove:hover { background: #fca5a5; }
+    .children-list { margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px dashed var(--border); width: 100%; display: flex; flex-wrap: wrap; gap: 5px; }
+    .child-badge { display: inline-flex; align-items: center; background: #e2e8f0; padding: 2px 6px; border-radius: 4px; font-weight: 600; color: var(--text); }
+    .child-badge span { font-weight: normal; font-size: 0.7rem; color: #475569; margin-left: 4px; }
+    .btn-remove-child { background: none; border: none; color: var(--danger); cursor: pointer; font-weight: bold; font-size: 14px; line-height: 1; margin-left: 6px; }
+    
+    /* Canvas */
+    .canvas-area { flex: 1; background: #e2e8f0; display: flex; overflow: auto; padding: 2rem; position: relative; }
+    .canvas-wrapper { background: #fff; box-shadow: var(--shadow-lg); border-radius: 8px; display: block; padding: 20px; position: relative; min-width: 300px; min-height: 300px; margin: auto; flex-shrink: 0; }
+    #svg-container { display: flex; justify-content: center; align-items: center; }
+    .placeholder { color: #94a3b8; font-size: 1rem; text-align: center; padding: 2rem; }
+    
+    @media (max-width: 768px) {
+        body { height: auto; min-height: 100vh; overflow: auto; }
+        .container { flex-direction: column; overflow: visible; }
+        .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border); max-height: 50vh; }
+        .canvas-area { padding: 10px; min-height: 50vh; }
+        .brand h1 { font-size: 1rem; }
+        .header-actions { width: 100%; justify-content: space-between; }
+    }
+</style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="brand">
+            <img src="https://i.imgur.com/x855qsN.png" alt="Logo">
+            <div class="brand-text">
+                <h1>Clinical Genogram Generator</h1>
+                <span class="sponsor">by AgniTechSpark</span>
+            </div>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-cancel-edit" id="global-cancel-edit" onclick="cancelEdit()" style="width:auto; margin:0;">Cancel Edit</button>
+            <button class="btn btn-download" onclick="downloadImage('png')">⬇ Download PNG</button>
+            <button class="btn btn-download" onclick="downloadImage('jpg')">⬇ Download JPG</button>
+            <button class="btn btn-upload" id="btn-upload-main" onclick="uploadToMain()">⬆ Upload to Report</button>
+            <button class="btn btn-exit" id="btn-exit" onclick="exitGenogram()">✖ Exit</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- SIDEBAR -->
+        <div class="sidebar">
+            <div class="tabs">
+                <div class="tab active" data-tab="people" onclick="switchTab('people')">1. Individuals</div>
+                <div class="tab" data-tab="unions" onclick="switchTab('unions')">2. Unions</div>
+                <div class="tab" data-tab="children" onclick="switchTab('children')">3. Children</div>
+                <div class="tab" data-tab="bonds" onclick="switchTab('bonds')">4. Emotional Bonds</div>
+            </div>
+
+            <!-- TAB 1: PEOPLE -->
+            <div class="tab-content active" id="tab-people">
+                <div class="form-group" style="background: #e2e8f0; padding: 10px; border-radius: 6px; margin-bottom: 1.5rem;">
+                    <label style="color: var(--primary);">Genogram Title</label>
+                    <input type="text" id="g-title" placeholder="e.g., Family Genogram" style="background: #fff;">
+                </div>
+
+                <h3 id="form-title-people" style="font-size:1rem; margin-bottom:1rem; color:var(--primary);">Add New Individual</h3>
+                <div class="form-group">
+                    <label>Name</label>
+                    <input type="text" id="p-name" placeholder="e.g., John Doe">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Gender</label>
+                        <select id="p-gender">
+                            <option value="male">Male (Square)</option>
+                            <option value="female">Female (Circle)</option>
+                            <option value="non-binary">Non-Binary (Diamond)</option>
+                            <option value="unknown">Unknown (Dashed)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Generation</label>
+                        <select id="p-gen">
+                            <option value="1">Gen 1</option>
+                            <option value="2">Gen 2</option>
+                            <option value="3">Gen 3</option>
+                            <option value="4">Gen 4</option>
+                            <option value="5">Gen 5</option>
+                            <option value="6">Gen 6</option>
+                            <option value="7">Gen 7</option>
+                            <option value="8">Gen 8</option>
+                            <option value="9">Gen 9</option>
+                            <option value="10">Gen 10</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Birth / Death Dates</label>
+                        <input type="text" id="p-dates" placeholder="e.g., 1950–2020">
+                    </div>
+                    <div class="form-group">
+                        <label>Sibling Order (1=Oldest)</label>
+                        <input type="number" id="p-order" value="1">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Clinical Status</label>
+                        <select id="p-status">
+                            <option value="alive">Alive</option>
+                            <option value="deceased">Deceased (Crossed)</option>
+                            <option value="miscarriage">Miscarriage (Small Dot)</option>
+                            <option value="stillbirth">Stillbirth (Small Crossed Dot)</option>
+                            <option value="abortion">Abortion (Small Cross)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Affected by Illness?</label>
+                        <select id="p-affected">
+                            <option value="false">No</option>
+                            <option value="true">Yes (Shaded)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Focus Client?</label>
+                    <select id="p-client">
+                        <option value="false">No</option>
+                        <option value="true">Yes (Double Border)</option>
+                    </select>
+                </div>
+                <button class="btn btn-add" id="btn-submit-people" onclick="savePerson()">+ Add Individual</button>
+                <div id="people-list" style="margin-top: 1rem;"></div>
+            </div>
+
+            <!-- TAB 2: UNIONS -->
+            <div class="tab-content" id="tab-unions">
+                <h3 style="font-size:1rem; margin-bottom:1rem; color:var(--primary);">Create Union</h3>
+                <div class="form-group">
+                    <label>Partner 1</label>
+                    <select id="u-p1"></select>
+                </div>
+                <div class="form-group">
+                    <label>Partner 2 (Optional for single parent)</label>
+                    <select id="u-p2"></select>
+                </div>
+                <div class="form-group">
+                    <label>Relationship Status</label>
+                    <select id="u-status">
+                        <option value="married">Married (Solid Line)</option>
+                        <option value="cohabiting">Cohabiting (Dashed Line)</option>
+                        <option value="separated">Separated (1 Slash)</option>
+                        <option value="divorced">Divorced (2 Slashes)</option>
+                    </select>
+                </div>
+                <button class="btn btn-link" id="btn-submit-union" onclick="saveUnion()">+ Create Union</button>
+                
+                <div id="unions-list" style="margin-top: 1.5rem;"></div>
+            </div>
+
+            <!-- TAB 3: CHILDREN -->
+            <div class="tab-content" id="tab-children">
+                <h3 style="font-size:1rem; margin-bottom:1rem; color:var(--primary);">Link Child to Union</h3>
+                <div class="form-group">
+                    <label>Parent Union</label>
+                    <select id="c-union"></select>
+                </div>
+                <div class="form-group">
+                    <label>Child</label>
+                    <select id="c-child"></select>
+                </div>
+                <div class="form-group">
+                    <label>Child Descent Type</label>
+                    <select id="c-type">
+                        <option value="biological">Biological (Solid Line)</option>
+                        <option value="adopted">Adopted (Dashed Line)</option>
+                        <option value="twins">Twins (Branched)</option>
+                    </select>
+                </div>
+                <button class="btn btn-link" onclick="addChild()">+ Link Child</button>
+
+                <div id="children-list" style="margin-top: 1.5rem;"></div>
+            </div>
+
+            <!-- TAB 4: EMOTIONAL BONDS -->
+            <div class="tab-content" id="tab-bonds">
+                <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:1rem;">Draw specific emotional relationships between any two individuals.</p>
+                
+                <div class="form-group">
+                    <label>Person 1</label>
+                    <select id="b-p1"></select>
+                </div>
+                <div class="form-group">
+                    <label>Person 2</label>
+                    <select id="b-p2"></select>
+                </div>
+                <div class="form-group">
+                    <label>Bond Type</label>
+                    <select id="b-type">
+                        <option value="close">Close (Double Line)</option>
+                        <option value="conflict">Conflict (Jagged Line)</option>
+                        <option value="estranged">Estranged (Broken Line)</option>
+                        <option value="abuse">Abuse (Zig-zag + Arrow)</option>
+                    </select>
+                </div>
+                <button class="btn btn-link" onclick="saveBond()">+ Draw Bond</button>
+                
+                <div id="bonds-list" style="margin-top: 1.5rem;"></div>
+            </div>
+        </div>
+
+        <!-- CANVAS -->
+        <div class="canvas-area" id="canvas-area">
+            <div class="canvas-wrapper" id="canvas-wrapper">
+                <div id="svg-container">
+                    <div class="placeholder">Add individuals to view the genogram.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script>
+    // Hide embed-only buttons if opened standalone
+    if (window.self === window.top) {
+        document.getElementById('btn-upload-main').style.display = 'none';
+        document.getElementById('btn-exit').style.display = 'none';
+    }
+
+    const state = { people: [], unions: [], bonds: [], nextId: 1, title: '' };
+    let editingPersonId = null;
+
+    function esc(v) {
+        return String(v === undefined || v === null ? '' : v)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    function unionLabel(u) {
+        const p1 = state.people.find(p => p.id === u.p1);
+        const p2 = state.people.find(p => p.id === u.p2);
+        if (p1 && p2) return esc(p1.name) + ' &amp; ' + esc(p2.name);
+        return esc((p1 || p2) ? (p1 || p2).name : 'Unknown');
+    }
+    let editingUnionId = null;
+
+    window.addEventListener('message', function(event) {
+        if (event.data && event.data.type === 'init_genogram') {
+            if (event.data.data) {
+                state.people = event.data.data.people || [];
+                state.unions = event.data.data.unions || [];
+                state.bonds = event.data.data.bonds || [];
+                state.nextId = event.data.data.nextId || 1;
+                state.title = event.data.data.title || '';
+                document.getElementById('g-title').value = state.title;
+                updateSelects();
+                generateGenogram();
+            }
+        }
+    });
+
+    if (window.self !== window.top) {
+        window.parent.postMessage({ type: 'geno_ready' }, '*');
+    }
+
+    document.getElementById('g-title').addEventListener('input', (e) => {
+        state.title = e.target.value;
+        generateGenogram();
+    });
+
+    function switchTab(tabId) {
+        document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.getAttribute('data-tab') === tabId));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.toggle('active', c.id === 'tab-' + tabId));
+    }
+
+    function updateSelects() {
+        const options = state.people.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('');
+        ['u-p1', 'u-p2', 'b-p1', 'b-p2', 'c-child'].forEach(id => {
+            const el = document.getElementById(id);
+            const prev = el.value;
+            el.innerHTML = `<option value="">-- Select --</option>` + options;
+            if (prev && state.people.some(p => String(p.id) === prev)) el.value = prev;
+        });
+
+        const unionEl = document.getElementById('c-union');
+        const prevUnion = unionEl.value;
+        unionEl.innerHTML = `<option value="">-- Select Union --</option>` +
+            state.unions.map(u => `<option value="${u.id}">${unionLabel(u)}</option>`).join('');
+        if (prevUnion && state.unions.some(u => String(u.id) === prevUnion)) unionEl.value = prevUnion;
+
+        renderLists();
+    }
+
+    function renderLists() {
+        document.getElementById('people-list').innerHTML = state.people.map(p => `
+            <div class="list-item">
+                <div class="list-item-header">
+                    <div class="info">
+                        <strong>${esc(p.name)}</strong>
+                        <span>Gen ${esc(p.gen)} · ${esc(p.status)} ${p.client ? '· CLIENT' : ''}</span>
+                    </div>
+                    <div class="list-actions">
+                        <button class="btn-edit-item" onclick="editPerson(${p.id})">Edit</button>
+                        <button class="btn-remove" onclick="removePerson(${p.id})">✕</button>
+                    </div>
+                </div>
+            </div>
+        `).join('') || '<p style="font-size:0.8rem;color:#94a3b8;">No individuals added yet.</p>';
+
+        document.getElementById('unions-list').innerHTML = state.unions.map(u => `
+            <div class="list-item">
+                <div class="list-item-header">
+                    <div class="info">
+                        <strong>${unionLabel(u)}</strong>
+                        <span>Status: ${esc(u.status)}</span>
+                    </div>
+                    <div class="list-actions">
+                        <button class="btn-edit-item" onclick="editUnion(${u.id})">Edit</button>
+                        <button class="btn-remove" onclick="removeUnion(${u.id})">✕</button>
+                    </div>
+                </div>
+            </div>`).join('');
+
+        let childrenHTML = '';
+        state.unions.forEach(u => {
+            if (u.children.length === 0) return;
+            childrenHTML += `
+            <div class="list-item">
+                <div class="info">
+                    <strong>${unionLabel(u)}</strong>
+                </div>
+                <div class="children-list">
+                    ${u.children.map(c => {
+                        const child = state.people.find(p => p.id === c.id);
+                        return `<div class="child-badge">${esc(child ? child.name : '?')} <span>(${esc(c.type)})</span> <button class="btn-remove-child" onclick="removeChildFromUnion(${u.id}, ${c.id})">×</button></div>`;
+                    }).join('')}
+                </div>
+            </div>`;
+        });
+        document.getElementById('children-list').innerHTML = childrenHTML || '<p style="font-size:0.8rem;color:#94a3b8;">No children linked yet.</p>';
+
+        document.getElementById('bonds-list').innerHTML = state.bonds.map(b => {
+            const p1 = state.people.find(p => p.id === b.p1);
+            const p2 = state.people.find(p => p.id === b.p2);
+            return `
+            <div class="list-item">
+                <div class="list-item-header">
+                    <div class="info">
+                        <strong>${esc(p1 ? p1.name : '?')} ↔ ${esc(p2 ? p2.name : '?')}</strong>
+                        <span>Bond: ${esc(b.type)}</span>
+                    </div>
+                    <button class="btn-remove" onclick="removeBond(${b.id})">✕</button>
+                </div>
+            </div>`;
+        }).join('');
+    }
+
+    function savePerson() {
+        const name = document.getElementById('p-name').value.trim();
+        if (!name) return alert("Enter a name.");
+        const personData = {
+            name: name, gender: document.getElementById('p-gender').value,
+            gen: parseInt(document.getElementById('p-gen').value), dates: document.getElementById('p-dates').value,
+            order: parseInt(document.getElementById('p-order').value) || 1, status: document.getElementById('p-status').value,
+            affected: document.getElementById('p-affected').value === 'true', client: document.getElementById('p-client').value === 'true'
+        };
+        if (editingPersonId) {
+            const index = state.people.findIndex(p => p.id === editingPersonId);
+            state.people[index] = { ...state.people[index], ...personData };
+            cancelEdit();
+        } else {
+            state.people.push({ id: state.nextId++, ...personData });
+            document.getElementById('p-name').value = ''; document.getElementById('p-dates').value = '';
+        }
+        updateSelects(); generateGenogram();
+    }
+
+    function editPerson(id) {
+        const p = state.people.find(p => p.id === id);
+        if (!p) return;
+        editingPersonId = id;
+        document.getElementById('p-name').value = p.name; document.getElementById('p-gender').value = p.gender;
+        document.getElementById('p-gen').value = p.gen; document.getElementById('p-dates').value = p.dates;
+        document.getElementById('p-order').value = p.order; document.getElementById('p-status').value = p.status;
+        document.getElementById('p-affected').value = p.affected ? 'true' : 'false'; document.getElementById('p-client').value = p.client ? 'true' : 'false';
+        document.getElementById('form-title-people').textContent = "Edit Individual";
+        document.getElementById('btn-submit-people').textContent = "Update Individual";
+        document.getElementById('global-cancel-edit').style.display = 'block';
+        switchTab('people');
+    }
+
+    function removePerson(id) {
+        if (editingPersonId === id) cancelEdit();
+        state.people = state.people.filter(p => p.id !== id);
+        state.unions = state.unions.filter(u => u.p1 !== id && u.p2 !== id);
+        state.unions.forEach(u => { u.children = u.children.filter(c => c.id !== id); });
+        state.bonds = state.bonds.filter(b => b.p1 !== id && b.p2 !== id);
+        updateSelects(); generateGenogram();
+    }
+
+    function saveUnion() {
+        const p1 = parseInt(document.getElementById('u-p1').value);
+        const p2 = parseInt(document.getElementById('u-p2').value);
+        if (!p1) return alert("Select Partner 1.");
+        if (p1 === p2) return alert("Partner 1 and Partner 2 must be different people.");
+        const unionData = { p1: p1, p2: isNaN(p2) ? null : p2, status: document.getElementById('u-status').value };
+        if (editingUnionId) {
+            const index = state.unions.findIndex(u => u.id === editingUnionId);
+            state.unions[index] = { ...state.unions[index], ...unionData };
+            cancelEdit();
+        } else {
+            state.unions.push({ id: state.nextId++, children: [], ...unionData });
+            document.getElementById('u-p1').value = ''; document.getElementById('u-p2').value = '';
+        }
+        updateSelects(); generateGenogram();
+    }
+
+    function editUnion(id) {
+        const u = state.unions.find(u => u.id === id);
+        if (!u) return;
+        editingUnionId = id;
+        document.getElementById('u-p1').value = u.p1; document.getElementById('u-p2').value = u.p2 || ''; document.getElementById('u-status').value = u.status;
+        document.getElementById('btn-submit-union').textContent = "Update Union";
+        document.getElementById('global-cancel-edit').style.display = 'block';
+        switchTab('unions');
+    }
+
+    function removeUnion(id) { if (editingUnionId === id) cancelEdit(); state.unions = state.unions.filter(u => u.id !== id); updateSelects(); generateGenogram(); }
+
+    function addChild() {
+        const unionId = parseInt(document.getElementById('c-union').value);
+        const childId = parseInt(document.getElementById('c-child').value);
+        const type = document.getElementById('c-type').value;
+        if (!unionId || !childId) return alert("Select a union and a child.");
+        const union = state.unions.find(u => u.id === unionId);
+        if (union && (union.p1 === childId || union.p2 === childId)) return alert("A person cannot be their own parent.");
+        if (union && !union.children.find(c => c.id === childId)) { union.children.push({ id: childId, type: type }); }
+        updateSelects(); generateGenogram();
+    }
+
+    function removeChildFromUnion(unionId, childId) {
+        const union = state.unions.find(u => u.id === unionId);
+        if (union) { union.children = union.children.filter(c => c.id !== childId); }
+        updateSelects(); generateGenogram();
+    }
+
+    function saveBond() {
+        const p1 = parseInt(document.getElementById('b-p1').value);
+        const p2 = parseInt(document.getElementById('b-p2').value);
+        if (!p1 || !p2 || p1 === p2) return alert("Select two different people.");
+        state.bonds.push({ id: state.nextId++, p1: p1, p2: p2, type: document.getElementById('b-type').value });
+        updateSelects(); generateGenogram();
+    }
+
+    function removeBond(id) { state.bonds = state.bonds.filter(b => b.id !== id); updateSelects(); generateGenogram(); }
+
+    function cancelEdit() {
+        editingPersonId = null; editingUnionId = null;
+        document.getElementById('p-name').value = ''; document.getElementById('p-dates').value = '';
+        document.getElementById('form-title-people').textContent = "Add New Individual";
+        document.getElementById('btn-submit-people').textContent = "+ Add Individual";
+        document.getElementById('btn-submit-union').textContent = "+ Create Union";
+        document.getElementById('global-cancel-edit').style.display = 'none';
+    }
+
+    // --- LAYOUT ENGINE ---
+    function generateGenogram() {
+        if (state.people.length === 0) { document.getElementById('svg-container').innerHTML = '<div class="placeholder">Add individuals to view the genogram.</div>'; return; }
+        const svg = buildSVG();
+        document.getElementById('svg-container').innerHTML = svg;
+    }
+
+    function buildSVG() {
+        const nodeSize = 40;
+        const lineColor = '#334155';
+        const usedSymbols = new Set();
+
+        // 1. Initial X and Y assignment
+        const gens = {};
+        state.people.forEach(p => {
+            if (!gens[p.gen]) gens[p.gen] = [];
+            gens[p.gen].push(p);
+        });
+
+        const genYMap = {};
+        Object.keys(gens).forEach(g => {
+            genYMap[g] = (parseInt(g) - 1) * 300 + 100; 
+            gens[g].sort((a, b) => a.order - b.order);
+            let x = 100;
+            gens[g].forEach(p => {
+                p.x = x + 40; 
+                p.y = genYMap[g];
+                x += 40 + 180; // Initial wide spacing
+            });
+        });
+
+        // 2. Force-Directed Layout (Centering & Symmetry)
+        const iterations = 150;
+        const minSpace = 130; // Minimum distance between nodes in the same gen
+        const coupleDist = 80; // Desired distance between partners
+
+        for (let iter = 0; iter < iterations; iter++) {
+            // A. Couples attract
+            state.unions.forEach(u => {
+                const p1 = state.people.find(x => x.id === u.p1);
+                const p2 = state.people.find(x => x.id === u.p2);
+                if (p1 && p2) {
+                    const mid = (p1.x + p2.x) / 2;
+                    p1.x += ((mid - coupleDist / 2) - p1.x) * 0.3;
+                    p2.x += ((mid + coupleDist / 2) - p2.x) * 0.3;
+                }
+            });
+
+            // B. Parents center over children
+            state.unions.forEach(u => {
+                const p1 = state.people.find(x => x.id === u.p1);
+                const p2 = state.people.find(x => x.id === u.p2);
+                if (!p1 && !p2) return;
+
+                const children = u.children.map(c => state.people.find(p => p.id === c.id)).filter(p => p);
+                if (children.length === 0) return;
+
+                const avgChildX = children.reduce((sum, c) => sum + c.x, 0) / children.length;
+                
+                if (p1 && p2) {
+                    const parentMid = (p1.x + p2.x) / 2;
+                    const shift = (avgChildX - parentMid) * 0.15;
+                    p1.x += shift;
+                    p2.x += shift;
+                } else if (p1) p1.x += (avgChildX - p1.x) * 0.15;
+                else if (p2) p2.x += (avgChildX - p2.x) * 0.15;
+            });
+
+            // C. Children center under parents
+            state.unions.forEach(u => {
+                const p1 = state.people.find(x => x.id === u.p1);
+                const p2 = state.people.find(x => x.id === u.p2);
+                if (!p1 && !p2) return;
+
+                const parentMid = p1 && p2 ? (p1.x + p2.x) / 2 : (p1 ? p1.x : p2.x);
+                
+                u.children.forEach(c => {
+                    const child = state.people.find(p => p.id === c.id);
+                    if (child) child.x += (parentMid - child.x) * 0.15;
+                });
+            });
+
+            // D. Resolve Overlaps per generation
+            Object.keys(gens).forEach(g => {
+                let row = gens[g].filter(p => p.x !== undefined);
+                row.sort((a, b) => a.x - b.x);
+                for (let i = 1; i < row.length; i++) {
+                    const minX = row[i-1].x + minSpace;
+                    if (row[i].x < minX) {
+                        row[i].x = minX;
+                    }
+                }
+            });
+        }
+
+        // 3. Final strict overlap resolution to guarantee no collisions
+        for (let pass = 0; pass < 20; pass++) {
+            Object.keys(gens).forEach(g => {
+                let row = gens[g];
+                row.sort((a, b) => a.x - b.x);
+                for (let i = 1; i < row.length; i++) {
+                    const minX = row[i-1].x + minSpace;
+                    if (row[i].x < minX) {
+                        const shift = minX - row[i].x;
+                        for (let j = i; j < row.length; j++) row[j].x += shift;
+                    }
+                }
+            });
+        }
+
+        // Recalculate tracks for marriages
+        state.unions.forEach(u => { u.drawYOffset = 0; });
+        state.unions.forEach(u => {
+            const p1 = state.people.find(x => x.id === u.p1);
+            const p2 = state.people.find(x => x.id === u.p2);
+            if (!p1 || !p2) return;
+
+            const minX = Math.min(p1.x, p2.x);
+            const maxX = Math.max(p1.x, p2.x);
+            const hasBetween = gens[p1.gen].some(p => p.x > minX && p.x < maxX);
+
+            if (hasBetween) {
+                let trackIdx = 1;
+                let found = false;
+                while (!found) {
+                    const testYOffset = 60 + (trackIdx * 40);
+                    const currentTracks = state.unions.filter(otherU => 
+                        otherU.drawYOffset === testYOffset && 
+                        state.people.find(x => x.id === otherU.p1)?.gen === p1.gen
+                    );
+                    let conflict = false;
+                    currentTracks.forEach(tu => {
+                        const tp1 = state.people.find(x => x.id === tu.p1);
+                        const tp2 = state.people.find(x => x.id === tu.p2);
+                        if (!tp1 || !tp2) return;
+                        const tMinX = Math.min(tp1.x, tp2.x);
+                        const tMaxX = Math.max(tp1.x, tp2.x);
+                        if (!(maxX < tMinX || minX > tMaxX)) conflict = true;
+                    });
+                    if (!conflict) {
+                        u.drawYOffset = testYOffset;
+                        found = true;
+                    }
+                    trackIdx++;
+                }
+            } else {
+                u.drawYOffset = 0;
+            }
+        });
+
+        let svg = '';
+
+        // 5. Draw Unions
+        state.unions.forEach(u => {
+            const p1 = state.people.find(p => p.id === u.p1);
+            const p2 = state.people.find(p => p.id === u.p2);
+            if (!p1 || !p2) return;
+            
+            const genY = genYMap[p1.gen];
+            const drawY = genY + (u.drawYOffset || 0);
+            const x1 = p1.x, x2 = p2.x;
+            const minUX = Math.min(x1, x2);
+            const maxUX = Math.max(x1, x2);
+            
+            usedSymbols.add(u.status);
+            
+            if (u.drawYOffset) {
+                svg += `<line x1="${x1}" y1="${genY + nodeSize/2}" x2="${x1}" y2="${drawY}" stroke="${lineColor}" stroke-width="2"/>`;
+                svg += `<line x1="${x2}" y1="${genY + nodeSize/2}" x2="${x2}" y2="${drawY}" stroke="${lineColor}" stroke-width="2"/>`;
+                
+                if (u.status === 'married') {
+                    svg += `<line x1="${minUX}" y1="${drawY}" x2="${maxUX}" y2="${drawY}" stroke="${lineColor}" stroke-width="2"/>`;
+                } else if (u.status === 'cohabiting') {
+                    svg += `<line x1="${minUX}" y1="${drawY}" x2="${maxUX}" y2="${drawY}" stroke="${lineColor}" stroke-width="2" stroke-dasharray="6,4"/>`;
+                } else if (u.status === 'divorced' || u.status === 'separated') {
+                    svg += `<line x1="${minUX}" y1="${drawY}" x2="${maxUX}" y2="${drawY}" stroke="${lineColor}" stroke-width="2"/>`;
+                    const midX = (minUX + maxUX) / 2;
+                    svg += `<line x1="${midX-5}" y1="${drawY-8}" x2="${midX+5}" y2="${drawY+8}" stroke="${lineColor}" stroke-width="2"/>`;
+                    if (u.status === 'divorced') svg += `<line x1="${midX+5}" y1="${drawY-8}" x2="${midX+15}" y2="${drawY+8}" stroke="${lineColor}" stroke-width="2"/>`;
+                }
+            } else {
+                const startX = minUX + 20;
+                const endX = maxUX - 20;
+                if (u.status === 'married') {
+                    svg += `<line x1="${startX}" y1="${drawY}" x2="${endX}" y2="${drawY}" stroke="${lineColor}" stroke-width="2"/>`;
+                } else if (u.status === 'cohabiting') {
+                    svg += `<line x1="${startX}" y1="${drawY}" x2="${endX}" y2="${drawY}" stroke="${lineColor}" stroke-width="2" stroke-dasharray="6,4"/>`;
+                } else if (u.status === 'divorced' || u.status === 'separated') {
+                    svg += `<line x1="${startX}" y1="${drawY}" x2="${endX}" y2="${drawY}" stroke="${lineColor}" stroke-width="2"/>`;
+                    const midX = (minUX + maxUX) / 2;
+                    svg += `<line x1="${midX-5}" y1="${drawY-8}" x2="${midX+5}" y2="${drawY+8}" stroke="${lineColor}" stroke-width="2"/>`;
+                    if (u.status === 'divorced') svg += `<line x1="${midX+5}" y1="${drawY-8}" x2="${midX+15}" y2="${drawY+8}" stroke="${lineColor}" stroke-width="2"/>`;
+                }
+            }
+        });
+
+        // 6. Draw Children Lines
+        state.unions.forEach(u => {
+            const p1 = state.people.find(x => x.id === u.p1);
+            const p2 = state.people.find(x => x.id === u.p2);
+            if (!p1 && !p2) return;
+            
+            const genY = genYMap[(p1||p2).gen];
+            const drawY = genY + (u.drawYOffset || 0);
+            
+            const p1x = p1 ? p1.x : (p2 ? p2.x : 0);
+            const p2x = p2 ? p2.x : p1x;
+            const parentMidX = (p1x + p2x) / 2;
+            
+            const children = u.children.map(c => state.people.find(p => p.id === c.id)).filter(p => p);
+            if (children.length === 0) return;
+            
+            const childY = genYMap[children[0].gen];
+            const midChildY = drawY + (childY - drawY) / 2;
+            
+            svg += `<line x1="${parentMidX}" y1="${drawY}" x2="${parentMidX}" y2="${midChildY}" stroke="${lineColor}" stroke-width="2"/>`;
+            
+            const childXs = children.map(c => c.x);
+            const minCX = Math.min(...childXs);
+            const maxCX = Math.max(...childXs);
+            
+            svg += `<line x1="${Math.min(parentMidX, minCX)}" y1="${midChildY}" x2="${Math.max(parentMidX, maxCX)}" y2="${midChildY}" stroke="${lineColor}" stroke-width="2"/>`;
+            
+            children.forEach(c => {
+                const cY = genYMap[c.gen];
+                const topGap = ['miscarriage', 'stillbirth', 'abortion'].includes(c.status) ? 10 : 20;
+                const cType = u.children.find(x => x.id === c.id).type;
+                usedSymbols.add(cType);
+                
+                if (cType === 'twins') {
+                    svg += `<line x1="${c.x}" y1="${midChildY}" x2="${c.x}" y2="${cY - topGap}" stroke="${lineColor}" stroke-width="2"/>`;
+                    svg += `<line x1="${c.x - 15}" y1="${cY - 35}" x2="${c.x + 15}" y2="${cY - 35}" stroke="${lineColor}" stroke-width="2"/>`;
+                    svg += `<line x1="${c.x - 15}" y1="${cY - 35}" x2="${c.x - 15}" y2="${cY - topGap}" stroke="${lineColor}" stroke-width="2"/>`;
+                    svg += `<line x1="${c.x + 15}" y1="${cY - 35}" x2="${c.x + 15}" y2="${cY - topGap}" stroke="${lineColor}" stroke-width="2"/>`;
+                } else {
+                    const dash = cType === 'adopted' ? 'stroke-dasharray="6,4"' : '';
+                    svg += `<line x1="${c.x}" y1="${midChildY}" x2="${c.x}" y2="${cY - topGap}" stroke="${lineColor}" stroke-width="2" ${dash}/>`;
+                }
+            });
+        });
+
+        // 7. Draw Bonds
+        state.bonds.forEach(b => {
+            const p1 = state.people.find(p => p.id === b.p1);
+            const p2 = state.people.find(p => p.id === b.p2);
+            if (!p1 || !p2) return;
+            
+            usedSymbols.add(b.type);
+            const midX = (p1.x + p2.x) / 2;
+            const midY = (p1.y + p2.y) / 2 - 60;
+            
+            if (b.type === 'conflict') {
+                svg += `<path d="M ${p1.x} ${p1.y-20} L ${midX} ${midY-20} L ${midX} ${midY+20} L ${p2.x} ${p2.y-20}" fill="none" stroke="#dc2626" stroke-width="2"/>`;
+            } else if (b.type === 'abuse') {
+                svg += `<path d="M ${p1.x} ${p1.y-20} Q ${midX} ${midY-40} ${p2.x} ${p2.y-20}" fill="none" stroke="#dc2626" stroke-width="2"/>`;
+                svg += `<polygon points="${p2.x},${p2.y-20} ${p2.x-8},${p2.y-30} ${p2.x+8},${p2.y-30}" fill="#dc2626"/>`;
+            } else if (b.type === 'close') {
+                svg += `<path d="M ${p1.x} ${p1.y-20} Q ${midX} ${midY} ${p2.x} ${p2.y-20}" fill="none" stroke="#2563eb" stroke-width="4"/>`;
+            } else {
+                svg += `<path d="M ${p1.x} ${p1.y-20} Q ${midX} ${midY} ${p2.x} ${p2.y-20}" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="8,4"/>`;
+            }
+        });
+
+        // 8. Draw Nodes and Text
+        const colors = { male: '#0a2342', female: '#2563eb', 'non-binary': '#7c3aed', unknown: '#94a3b8' };
+        
+        state.people.forEach(p => {
+            const x = p.x, y = p.y;
+            
+            let strokeColor = colors[p.gender] || colors.unknown;
+            let fillColor = p.affected ? '#cbd5e1' : '#ffffff';
+            let strokeWidth = p.client ? 4 : 2;
+            
+            usedSymbols.add(p.gender);
+            if (p.affected) usedSymbols.add('affected');
+            if (p.client) usedSymbols.add('client');
+            if (p.status !== 'alive') usedSymbols.add(p.status);
+            
+            const smallLabel = `<text x="${x}" y="${y+25}" font-size="11" text-anchor="middle" fill="#0f172a" font-weight="600">${esc(p.name)}</text>`;
+            if (p.status === 'miscarriage') {
+                svg += `<circle cx="${x}" cy="${y}" r="8" fill="#475569" stroke="#475569" stroke-width="2"/>` + smallLabel;
+                return;
+            }
+            if (p.status === 'abortion') {
+                svg += `<line x1="${x-8}" y1="${y-8}" x2="${x+8}" y2="${y+8}" stroke="#475569" stroke-width="2"/>`;
+                svg += `<line x1="${x+8}" y1="${y-8}" x2="${x-8}" y2="${y+8}" stroke="#475569" stroke-width="2"/>` + smallLabel;
+                return;
+            }
+            if (p.status === 'stillbirth') {
+                svg += `<circle cx="${x}" cy="${y}" r="10" fill="#475569" stroke="#475569" stroke-width="2"/>`;
+                svg += `<line x1="${x-7}" y1="${y-7}" x2="${x+7}" y2="${y+7}" stroke="#ffffff" stroke-width="1.5"/>` + smallLabel;
+                return;
+            }
+
+            if (p.gender === 'male') svg += `<rect x="${x - nodeSize/2}" y="${y - nodeSize/2}" width="${nodeSize}" height="${nodeSize}" fill="${fillColor}" stroke="${strokeColor}" stroke-width="${strokeWidth}"/>`;
+            else if (p.gender === 'female') svg += `<circle cx="${x}" cy="${y}" r="${nodeSize/2}" fill="${fillColor}" stroke="${strokeColor}" stroke-width="${strokeWidth}"/>`;
+            else if (p.gender === 'non-binary') svg += `<polygon points="${x},${y-nodeSize/2} ${x+nodeSize/2},${y} ${x},${y+nodeSize/2} ${x-nodeSize/2},${y}" fill="${fillColor}" stroke="${strokeColor}" stroke-width="${strokeWidth}"/>`;
+            else svg += `<circle cx="${x}" cy="${y}" r="${nodeSize/2}" fill="${fillColor}" stroke="${strokeColor}" stroke-width="${strokeWidth}" stroke-dasharray="4"/>`;
+            
+            if (p.status === 'deceased') {
+                svg += `<line x1="${x - nodeSize/2 - 5}" y1="${y - nodeSize/2 - 5}" x2="${x + nodeSize/2 + 5}" y2="${y + nodeSize/2 + 5}" stroke="${strokeColor}" stroke-width="2"/>`;
+                svg += `<line x1="${x + nodeSize/2 + 5}" y1="${y - nodeSize/2 - 5}" x2="${x - nodeSize/2 - 5}" y2="${y + nodeSize/2 + 5}" stroke="${strokeColor}" stroke-width="2"/>`;
+            }
+            if (p.client) {
+                if (p.gender === 'male') svg += `<rect x="${x - nodeSize/2 + 6}" y="${y - nodeSize/2 + 6}" width="${nodeSize-12}" height="${nodeSize-12}" fill="none" stroke="${strokeColor}" stroke-width="2"/>`;
+                else if (p.gender === 'female') svg += `<circle cx="${x}" cy="${y}" r="${nodeSize/2 - 6}" fill="none" stroke="${strokeColor}" stroke-width="2"/>`;
+            }
+            
+            svg += `<rect x="${x - 40}" y="${y + nodeSize/2 + 5}" width="80" height="30" fill="#ffffff" opacity="0.85"/>`;
+            svg += `<text x="${x}" y="${y + nodeSize/2 + 20}" font-size="12" text-anchor="middle" fill="#0f172a" font-weight="600">${esc(p.name)}</text>`;
+            if (p.dates) svg += `<text x="${x}" y="${y + nodeSize/2 + 35}" font-size="10" text-anchor="middle" fill="#475569">${esc(p.dates)}</text>`;
+        });
+
+        // 9. Legend items
+        const legendItems = [];
+        const addLeg = (shapeSvg, text) => legendItems.push([shapeSvg, text]);
+
+        if (usedSymbols.has('male')) addLeg(`<rect x="0" y="-10" width="16" height="16" fill="#fff" stroke="#0a2342" stroke-width="2"/>`, "Male");
+        if (usedSymbols.has('female')) addLeg(`<circle cx="8" cy="-2" r="8" fill="#fff" stroke="#2563eb" stroke-width="2"/>`, "Female");
+        if (usedSymbols.has('non-binary')) addLeg(`<polygon points="8,-10 18,-2 8,6 -2,-2" fill="#fff" stroke="#7c3aed" stroke-width="2"/>`, "Non-Binary");
+        if (usedSymbols.has('unknown')) addLeg(`<circle cx="8" cy="-2" r="8" fill="#fff" stroke="#94a3b8" stroke-width="2" stroke-dasharray="2"/>`, "Unknown");
+        if (usedSymbols.has('affected')) addLeg(`<rect x="0" y="-10" width="16" height="16" fill="#cbd5e1" stroke="#64748b" stroke-width="2"/>`, "Affected / Shaded");
+        if (usedSymbols.has('client')) addLeg(`<rect x="0" y="-10" width="16" height="16" fill="none" stroke="#0a2342" stroke-width="4"/><rect x="3" y="-7" width="10" height="10" fill="none" stroke="#0a2342" stroke-width="2"/>`, "Focus Client");
+        if (usedSymbols.has('deceased')) addLeg(`<rect x="0" y="-10" width="16" height="16" fill="#fff" stroke="#0a2342" stroke-width="2"/><line x1="-2" y1="-12" x2="18" y2="8" stroke="#0a2342" stroke-width="2"/>`, "Deceased");
+        if (usedSymbols.has('married')) addLeg(`<line x1="0" y1="-2" x2="20" y2="-2" stroke="#334155" stroke-width="2"/>`, "Married / Partner");
+        if (usedSymbols.has('cohabiting')) addLeg(`<line x1="0" y1="-2" x2="20" y2="-2" stroke="#334155" stroke-width="2" stroke-dasharray="4"/>`, "Cohabiting");
+        if (usedSymbols.has('divorced')) addLeg(`<line x1="0" y1="-2" x2="20" y2="-2" stroke="#334155" stroke-width="2"/><text x="8" y="-5" font-size="14" fill="#334155">//</text>`, "Divorced");
+        if (usedSymbols.has('separated')) addLeg(`<line x1="0" y1="-2" x2="20" y2="-2" stroke="#334155" stroke-width="2"/><text x="8" y="8" font-size="14" fill="#334155">/</text>`, "Separated");
+        if (usedSymbols.has('biological')) addLeg(`<line x1="10" y1="0" x2="10" y2="15" stroke="#334155" stroke-width="2"/>`, "Biological Child");
+        if (usedSymbols.has('adopted')) addLeg(`<line x1="10" y1="0" x2="10" y2="15" stroke="#334155" stroke-width="2" stroke-dasharray="4"/>`, "Adopted Child");
+        if (usedSymbols.has('twins')) addLeg(`<path d="M 10 0 L 10 5 L 2 5 L 2 15 M 10 5 L 18 5 L 18 15" fill="none" stroke="#334155" stroke-width="2"/>`, "Twins");
+        if (usedSymbols.has('close')) addLeg(`<path d="M 0 5 Q 10 -10 20 5" fill="none" stroke="#2563eb" stroke-width="4"/>`, "Close Bond");
+        if (usedSymbols.has('conflict')) addLeg(`<path d="M 0 0 L 5 -5 L 10 5 L 15 -5 L 20 0" fill="none" stroke="#dc2626" stroke-width="2"/>`, "Conflict");
+        if (usedSymbols.has('estranged')) addLeg(`<path d="M 0 0 Q 10 -10 20 0" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="4"/>`, "Estranged");
+        if (usedSymbols.has('abuse')) addLeg(`<path d="M 0 5 Q 10 -10 20 5" fill="none" stroke="#dc2626" stroke-width="2"/><polygon points="20,5 15,0 18,8" fill="#dc2626"/>`, "Abuse");
+        if (usedSymbols.has('miscarriage')) addLeg(`<circle cx="8" cy="0" r="4" fill="#475569"/>`, "Miscarriage");
+        if (usedSymbols.has('stillbirth')) addLeg(`<circle cx="8" cy="0" r="6" fill="#475569"/><line x1="3" y1="-5" x2="13" y2="5" stroke="#fff" stroke-width="1.5"/>`, "Stillbirth");
+        if (usedSymbols.has('abortion')) addLeg(`<line x1="3" y1="-5" x2="13" y2="5" stroke="#475569" stroke-width="2"/><line x1="13" y1="-5" x2="3" y2="5" stroke="#475569" stroke-width="2"/>`, "Abortion");
+
+
+        // 10. Bounding box (after drawing so the legend always fits)
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        state.people.forEach(p => {
+            if (p.x - 60 < minX) minX = p.x - 60;
+            if (p.x + 60 > maxX) maxX = p.x + 60;
+            if (p.y - 50 < minY) minY = p.y - 50;
+            if (p.y + 60 > maxY) maxY = p.y + 60;
+        });
+        state.unions.forEach(u => {
+            if (u.drawYOffset) {
+                const up1 = state.people.find(x => x.id === u.p1);
+                if (up1 && (up1.y + u.drawYOffset + 40 > maxY)) maxY = up1.y + u.drawYOffset + 40;
+            }
+        });
+        state.bonds.forEach(b => {
+            const bp1 = state.people.find(p => p.id === b.p1);
+            const bp2 = state.people.find(p => p.id === b.p2);
+            if (bp1 && bp2) minY = Math.min(minY, Math.min(bp1.y, bp2.y) - 100);
+        });
+
+        const legendWidth = 250;
+        const padding = 30;
+        maxX += legendWidth;
+        minX -= padding; maxX += padding; minY -= padding; maxY += padding;
+        minY -= state.title ? 60 : 0;
+
+        if (state.title) {
+            const needed = state.title.length * 11 + 40;
+            if ((maxX - legendWidth) - minX < needed) maxX = minX + needed + legendWidth;
+        }
+
+        const legendX = maxX - legendWidth + 20, legendY = minY + 20;
+        maxY = Math.max(maxY, legendY + 25 + legendItems.length * 25 + padding);
+
+        const svgWidth = maxX - minX;
+        const svgHeight = maxY - minY;
+
+        let out = `<svg id="genogram-svg" xmlns="http://www.w3.org/2000/svg" width="${svgWidth}" height="${svgHeight}" viewBox="${minX} ${minY} ${svgWidth} ${svgHeight}" style="background:#fff; font-family: 'Segoe UI', Arial, sans-serif;">`;
+
+        // Title (Times New Roman, 14pt)
+        if (state.title) {
+            const titleX = (minX + maxX - legendWidth) / 2;
+            const titleY = minY + 40;
+            out += `<text x="${titleX}" y="${titleY}" font-family="Times New Roman, Times, serif" font-size="18.66" font-weight="bold" text-anchor="middle" fill="#0f172a">${esc(state.title)}</text>`;
+        }
+
+        out += svg;
+
+        out += `<g id="legend" transform="translate(${legendX}, ${legendY})">`;
+        out += `<text x="0" y="0" font-size="14" font-weight="bold" fill="#0f172a">LEGEND</text>`;
+        legendItems.forEach((item, i) => {
+            out += `<g transform="translate(0, ${25 + i * 25})">${item[0]}<text x="35" y="5" font-size="12" fill="#475569">${item[1]}</text></g>`;
+        });
+        out += `</g></svg>`;
+        return out;
+    }
+
+    // --- EXPORT FUNCTIONS ---
+    function downloadImage(format) {
+        if (!document.getElementById('genogram-svg')) return alert("Generate a genogram first.");
+        processPNG(format);
+    }
+
+    function uploadToMain() {
+        const svgElement = document.getElementById('genogram-svg');
+        if (!svgElement) return alert("Generate a genogram first.");
+        processPNG('upload');
+    }
+
+    function exitGenogram() {
+        if (document.getElementById('genogram-svg')) {
+            if (confirm("Do you want to download the genogram as a PNG before exiting?")) {
+                processPNG('download_and_close');
+            } else {
+                window.parent.postMessage({ type: 'close_genogram' }, '*');
+            }
+        } else {
+            window.parent.postMessage({ type: 'close_genogram' }, '*');
+        }
+    }
+
+    function processPNG(action) {
+        const svgElement = document.getElementById('genogram-svg');
+        if (!svgElement) return;
+
+        const svgString = new XMLSerializer().serializeToString(svgElement);
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        
+        const scale = 2; 
+        const viewBox = svgElement.getAttribute('viewBox').split(' ');
+        const w = parseFloat(viewBox[2]);
+        const h = parseFloat(viewBox[3]);
+        
+        canvas.width = w * scale;
+        canvas.height = h * scale;
+        
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.scale(scale, scale);
+        
+        const img = new Image();
+        const svgBlob = new Blob([svgString], {type: 'image/svg+xml;charset=utf-8'});
+        const url = URL.createObjectURL(svgBlob);
+        
+        img.onload = () => {
+            ctx.drawImage(img, 0, 0, w, h);
+            URL.revokeObjectURL(url);
+            
+            if (action === 'upload') {
+                const dataUrl = canvas.toDataURL('image/png');
+                const jsonData = { people: state.people, unions: state.unions, bonds: state.bonds, nextId: state.nextId, title: state.title };
+                window.parent.postMessage({ type: 'genogram_upload', dataUrl: dataUrl, jsonData: jsonData }, '*');
+            } else if (action === 'png' || action === 'jpg' || action === 'download_and_close') {
+                let mime = 'image/png';
+                let ext = 'png';
+                if (action === 'jpg') { mime = 'image/jpeg'; ext = 'jpg'; }
+                if (action === 'download_and_close') { mime = 'image/png'; ext = 'png'; }
+                
+                const dataUrl = canvas.toDataURL(mime, 1.0);
+                const a = document.createElement('a');
+                a.download = `genogram-${Date.now()}.${ext}`;
+                a.href = dataUrl;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                
+                if (action === 'download_and_close') {
+                    setTimeout(() => {
+                        window.parent.postMessage({ type: 'close_genogram' }, '*');
+                    }, 500);
+                }
+            }
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); alert("Could not render the genogram image. Please try again."); };
+        img.src = url;
+    }
+
+    updateSelects();
+</script>
+</body>
+</html>
+</template>
+
+<script type="module">
+/* =========================================================
+   AGNI'S CASE REPORT SUITE — v7.2 (Editable Genogram & PNG/JPG)
+   ========================================================= */
+import {
+  auth, provider,
+  signInWithPopup, signOut, onAuthStateChanged
+} from "./firebase.js";
+
+/* ---------- CONFIG ---------- */
+const SHEET_ID = "1GceM5YJQ4su5ElDRL7QrKcpRnvhF6OnKSucvcytQQUo";
+const SHEET_NAME = "ACRS";
+const SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(SHEET_NAME)}`;
+
+const KEY_REPORTS = 'acrs_reports_v2';
+const KEY_THEME = 'acrs_theme_v1';
+const AUTOSAVE_INTERVAL_MS = 5000;
+
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+
+/* ---------- STATE ---------- */
+const state = {
+  currentSectionIndex: 0, data: {}, genogramDataUrl: null, genogramData: null,
+  chronoEntries: [], associatedSymptoms: [], siblings: [],
+  reportId: null, dirty: false, sectionDefs: []
+};
+const session = { user: null, signedIn: false };
+let isPreviewFromDashboard = false;
+let currentPreviewData = null;
+
+/* ---------- SECTION DEFINITIONS ---------- */
+const OBS = ['Documented','Absent','Not reported','Not assessed','Not applicable','Other'];
+const f = (k,l,t,o) => Object.assign({key:k,label:l,type:t||'text'}, o||{});
+function buildSectionDefs() {
+  return [
+    {id:'socio',title:'1. SOCIO-DEMOGRAPHIC DATA',level:1,description:'Patient identification, age, sex, marital status, education, occupation, and reliability of information.',fields:[
+      f('socio_name','Name / Case identifier'),f('socio_age','Age','number',{min:0,max:150}),
+      f('socio_sex','Sex','select',{options:['','Male','Female','Other','Prefer not to say']}),
+      f('socio_marital','Marital status'),f('socio_education','Education'),f('socio_occupation','Occupation'),
+      f('socio_ses','Socioeconomic status'),f('socio_location','Location of residence'),
+      f('socio_informants','Informants'),f('socio_information','Information (reliability)')
+    ]},
+    {id:'pc',title:'2. Presenting Complaint',level:1,description:'Primary reason for consultation, in the patient\'s own words, along with onset.',fields:[f('pc_complaint','Presenting complaint','textarea'),f('pc_onset','Onset')]},
+    {id:'hpc',title:'3. History of Presenting Complaint',level:1,description:'Detailed evolution of the current episode — mode of onset, course, precipitating factors, and functional impact.',fields:[
+      f('hpc_detailed','Detailed history','textarea'),f('hpc_modeOfOnset','Mode of onset'),
+      f('hpc_course','Course'),f('hpc_precipitating','Precipitating factors','textarea'),f('hpc_duration','Duration'),
+      {type:'chrono',key:'chronoEntries',label:'Brief Chronological Summary'},
+      f('hpc_personalFunctioning','Personal functioning','textarea'),
+      f('hpc_socialFunctioning','Social functioning','textarea'),
+      f('hpc_biologicalFunctioning','Biological functioning','textarea'),
+      f('hpc_hygiene','Hygiene'),{type:'bullets',key:'associatedSymptoms',label:'Associated symptoms'}
+    ]},
+    {id:'medical',title:'4. Medical History',level:1,description:'Relevant medical and surgical history.',fields:[f('medical_history','Medical history','textarea')]},
+    {id:'pastPsych',title:'5. Past Psychiatric and Treatment History',level:1,description:'Previous psychiatric diagnoses and treatments.',fields:[f('psych_history','Past psychiatric history','textarea')]},
+    {id:'family',title:'6. Family History',level:1,description:'Family structure, relationships, psychiatric history, and genogram.',fields:[
+      f('family_type','Family type'),f('family_ses','Family socioeconomic status'),
+      f('family_mother','Relationship with mother','textarea'),f('family_father','Relationship with father','textarea'),
+      {type:'siblings',key:'siblings',label:'Relationship with sibling(s)'},
+      f('family_mentalIllness','Family history of mental illness','textarea'),f('family_consanguinity','Consanguinity'),
+      {type:'genogram',key:'genogram',label:'Genogram image'}
+    ]},
+    {id:'personal',title:'7. Personal History',level:1,description:'Developmental milestones, temperament, relationships, and premorbid functioning.',fields:[
+      {type:'subheading',title:'Early Developmental History'},
+      f('personal_birthWeight','Birth weight'),f('personal_milestones','Developmental milestones'),
+      f('personal_birthOrder','Birth order'),f('personal_childhoodDisorders','Childhood disorders'),
+      {type:'subheading',title:'Behavior during Childhood'},
+      f('personal_behaviourProblems','Specific behaviour problems','textarea'),
+      f('personal_sleep','Sleep disturbances'),f('personal_eating','Eating pattern'),
+      f('personal_bowel','Bowel habit'),f('personal_personalCare','Personal care'),
+      {type:'subheading',title:'Social Relationships'},
+      f('personal_socialRelationships','Social relationships','textarea'),
+      {type:'subheading',title:'Other'},
+      f('personal_physicalIllness','Physical illness during childhood'),f('personal_temperament','Temperament')
+    ]},
+    {id:'education',title:'8. Educational History',level:1,description:'Academic and work history.',fields:[
+      f('edu_educational','Educational history','textarea'),
+      {type:'subheading',title:'Occupational History'},
+      f('edu_occupational','Occupational history','textarea')
+    ]},
+    {id:'sexual',title:'9. Sexual History',level:1,description:'Relationship and sexual history, where relevant.',fields:[f('sexual_history','Sexual history','textarea')]},
+    {id:'substance',title:'10. History of Substance Abuse',level:1,description:'Alcohol and substance use history.',fields:[f('substance_history','Substance use history','textarea')]},
+    {id:'premorbid',title:'11. Premorbid Personality',level:1,description:'Baseline personality before illness onset.',fields:[
+      f('premorbid_mood','Mood','textarea'),f('premorbid_social','Social relations','textarea'),f('premorbid_leisure','Leisure activities','textarea')
+    ]},
+    {id:'mse_appearance',title:'12. Appearance and Behavior',level:1,description:'Physical presentation, behaviour, and interaction style.',fields:[
+      f('appearance_bodyBuild','Body build'),f('appearance_dressing','Dressing'),f('appearance_grooming','Grooming'),
+      f('appearance_rapport','Rapport'),f('appearance_eyeContact','Eye contact'),
+      f('appearance_attitude','Attitude toward examiner'),f('appearance_facialExpression','Facial expression'),
+      f('appearance_distress','Level of distress','select',{options:OBS}),
+      f('appearance_abnormalMovements','Abnormal movements or postures','textarea')
+    ]},
+    {id:'mse_psychomotor',title:'13. Psychomotor Activity',level:1,description:'Speed and quality of movement.',fields:[f('psychomotor_activity','Psychomotor activity','textarea')]},
+    {id:'mse_speech',title:'14. Speech',level:1,description:'Voice, fluency, and language characteristics.',fields:[
+      f('speech_rate','Rate'),f('speech_reactionTime','Reaction time'),f('speech_articulation','Articulation and fluency'),
+      f('speech_relevance','Relevance'),f('speech_coherence','Coherence'),f('speech_latency','Latency'),
+      f('speech_prosody','Prosody'),f('speech_tone','Tone'),f('speech_tempo','Tempo'),
+      f('speech_volume','Volume'),f('speech_quantity','Quantity')
+    ]},
+    {id:'mse_thought',title:'15. Thought',level:1,description:'Form and content of thinking, including delusions.',fields:[
+      f('thought_process','Thought process','textarea'),f('thought_delusions','Delusions','textarea'),
+      f('thought_depressiveIdeations','Depressive ideations','textarea'),
+      f('thought_obsessions','Obsessions and compulsions','textarea'),f('thought_phobias','Phobias','textarea')
+    ]},
+    {id:'mse_perception',title:'16. Perception',level:1,description:'Sensory distortions and hallucinations.',fields:[
+      f('perception_hallucination','Hallucination','textarea'),f('perception_illusion','Illusion','textarea'),
+      f('perception_dissociation','Dissociation','textarea'),f('perception_agnosia','Agnosia','textarea')
+    ]},
+    {id:'mse_moodAffect',title:'17. Mood and Affect',level:1,description:'Subjective emotional state and observable affect.',fields:[
+      {type:'subheading',title:'Mood'},f('mood_mood','Mood','textarea'),
+      {type:'subheading',title:'Affect'},
+      f('affect_quality','Quality'),f('affect_congruency','Congruency'),f('affect_range','Range'),
+      f('affect_mobility','Mobility'),f('affect_appropriateness','Appropriateness to situation')
+    ]},
+    {id:'mse_cognitive',title:'18. Cognitive Functions',level:1,description:'Orientation, consciousness, attention, memory, and higher cognition.',fields:[
+      {type:'subheading',title:'Orientation'},f('cognitive_orientation','Orientation','textarea'),
+      {type:'subheading',title:'Level of consciousness'},f('cognitive_consciousness','Level of consciousness','textarea'),
+      {type:'subheading',title:'Attention and concentration'},f('cognitive_attention','Attention and concentration','textarea'),
+      {type:'subheading',title:'Memory'},
+      f('cognitive_immediateMemory','Immediate memory'),f('cognitive_recentMemory','Recent memory'),f('cognitive_remoteMemory','Remote memory'),
+      {type:'subheading',title:'Other cognitive functions'},
+      f('cognitive_generalKnowledge','General knowledge'),f('cognitive_comprehension','Comprehension'),
+      f('cognitive_arithmetic','Arithmetic ability'),f('cognitive_abstract','Abstract ability')
+    ]},
+    {id:'mse_judgement',title:'19. Judgement',level:1,description:'Decision-making and social reasoning.',fields:[f('judgement_personal','Personal judgement'),f('judgement_social','Social judgement')]},
+    {id:'mse_insight',title:'20. Insight',level:1,description:'Awareness of illness and need for treatment.',fields:[f('insight_grade','Insight grade','textarea')]},
+    {id:'mse_summary',title:'21. Summary',level:1,description:'Integrated clinical formulation.',fields:[f('summary_clinical','Clinical summary','textarea')]},
+    {id:'diagnosis',title:'22. PROFESSIONAL DIAGNOSIS',level:1,description:'Professional diagnosis, diagnostic code, and severity.',fields:[
+      f('diagnosis_diagnosis','Diagnosis','textarea'),f('diagnosis_code','Diagnostic code (ICD)'),
+      f('diagnosis_severity','Severity / specifier'),f('diagnosis_remarks','Additional remarks','textarea')
+    ]}
+  ];
+}
+
+/* ---------- MODAL ---------- */
+const Modal = (() => {
+  let resolveFn=null, cancelFn=null, isOpen=false;
+  const ov = () => $('#modalOverlay');
+  function close(ok){ if(!isOpen) return; isOpen=false; ov().classList.remove('active'); document.body.classList.remove('modal-open'); const r=resolveFn,c=cancelFn; resolveFn=null; cancelFn=null; if(ok&&r) r(); else if(!ok&&c) c(); }
+  function open({title,message,okText='OK',cancelText='Cancel',danger=false,hideCancel=false,onOk,onCancel}){
+    if(isOpen) close(false); isOpen=true; resolveFn=onOk||null; cancelFn=onCancel||null;
+    $('#modalTitle').textContent=title||'Confirm';
+    $('#modalMessage').textContent=message||'';
+    const ok=$('#modalOk'); ok.textContent=okText; ok.classList.toggle('danger',!!danger);
+    const c=$('#modalCancel'); c.textContent=cancelText; c.style.display=hideCancel?'none':'inline-block';
+    ov().classList.add('active'); document.body.classList.add('modal-open');
+    setTimeout(()=>ok.focus(),40);
+  }
+  function alert(title,message){ return new Promise(r=>open({title,message,hideCancel:true,onOk:()=>r(true)})); }
+  function confirm(title,message,opts){ opts=opts||{}; return new Promise(r=>open({title,message,okText:opts.okText||'Confirm',cancelText:opts.cancelText||'Cancel',danger:!!opts.danger,onOk:()=>r(true),onCancel:()=>r(false)})); }
+  document.addEventListener('click', e=>{ if(!isOpen) return;
+    if(e.target.id==='modalOk'){e.stopPropagation();close(true);}
+    else if(e.target.id==='modalCancel'){e.stopPropagation();close(false);}
+    else if(e.target.id==='modalOverlay'){e.stopPropagation();close(false);}
+  });
+  document.addEventListener('keydown', e=>{ if(!isOpen) return;
+    if(e.key==='Escape'){e.preventDefault();close(false);}
+    else if(e.key==='Enter'&&document.activeElement&&document.activeElement.id!=='modalCancel'){e.preventDefault();close(true);}
+  });
+  return { alert, confirm };
+})();
+
+/* ---------- AUTH ---------- */
+let authorizedUsers = [];
+
+async function fetchAuthorizedUsers() {
+  try {
+    const res = await fetch(SHEET_URL);
+    const text = await res.text();
+    const json = JSON.parse(text.substring(47, text.length - 2));
+    const rows = json.table.rows;
+    authorizedUsers = [];
+    for (let i = 1; i < rows.length; i++) {
+      const row = rows[i];
+      if (!row.c || !row.c[0] || !row.c[0].v) continue;
+      const email = String(row.c[0].v).trim().toLowerCase();
+      const status = row.c[3] && row.c[3].v ? String(row.c[3].v).trim().toLowerCase() : 'active';
+      if (status === 'active') authorizedUsers.push(email);
+    }
+    console.log('[auth] Authorized users loaded:', authorizedUsers);
+    return authorizedUsers;
+  } catch (e) {
+    console.error('[auth] Sheet fetch failed:', e);
+    return [];
+  }
+}
+
+function showAuthError(msg) { const el = $('#authError'); el.textContent = msg; el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 6000); }
+function setAuthLoading(on) {
+  $('#loginBtn').disabled = on;
+  $('#loginSpinner').classList.toggle('show', on);
+  $('#loginBtnText').style.display = on ? 'none' : '';
+}
+
+$('#loginBtn').addEventListener('click', async () => {
+  const email = $('#loginEmail').value.trim().toLowerCase();
+  if (!email || !email.includes('@')) { showAuthError('Please enter a valid email address.'); return; }
+  setAuthLoading(true);
+  try {
+    if (authorizedUsers.length === 0) await fetchAuthorizedUsers();
+    if (!authorizedUsers.includes(email)) {
+      setAuthLoading(false);
+      showAuthError('This email is not authorised. Contact agnitechspark@gmail.com for access.');
+      return;
+    }
+    provider.setCustomParameters({ login_hint: email, prompt: 'select_account' });
+    await signInWithPopup(auth, provider);
+  } catch (e) {
+    setAuthLoading(false);
+    if (e.code === 'auth/popup-closed-by-user') return;
+    showAuthError(e.message || 'Sign-in failed');
+  }
+});
+
+/* ---------- AUTH STATE ---------- */
+onAuthStateChanged(auth, async user => {
+  if (user) {
+    if (authorizedUsers.length === 0) await fetchAuthorizedUsers();
+    const email = (user.email || '').toLowerCase();
+    if (!authorizedUsers.includes(email)) {
+      await signOut(auth);
+      showAuthError('This Google account is not authorised.');
+      return;
+    }
+    session.user = user;
+    session.signedIn = true;
+    $('#authScreen').classList.remove('active');
+    $('#appScreen').style.display = '';
+    renderUserHeader();
+    renderDashboard();
+  } else {
+    session.user = null;
+    session.signedIn = false;
+    $('#authScreen').classList.add('active');
+    $('#appScreen').style.display = 'none';
+    setAuthLoading(false);
+  }
+});
+
+/* ---------- HEADER ---------- */
+function renderUserHeader() {
+  const el = $('#userActions');
+  if (!session.signedIn) { el.innerHTML = ''; return; }
+  const initial = (session.user.displayName || session.user.email || 'U').charAt(0).toUpperCase();
+  const avatar = session.user.photoURL
+    ? `<img src="${session.user.photoURL}" alt="">`
+    : `<span class="brand-mark-img" style="background:var(--primary);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:bold">${initial}</span>`;
+  el.innerHTML = `
+    <div class="user-chip">${avatar}<span class="email">${escHtml(session.user.email)}</span></div>
+    <button class="signout-btn" id="btnSignOut">Sign out</button>
+    <button class="icon-btn" id="themeToggle" title="Theme">
+      <svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <svg id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="display:none"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+    </button>`;
+  $('#btnSignOut').addEventListener('click', async () => {
+    const ok = await Modal.confirm('Sign out?', 'Your local reports stay on this device.', {okText:'Sign out'});
+    if (ok) await signOut(auth);
+  });
+  $('#themeToggle').addEventListener('click', toggleTheme);
+  updateThemeIcon();
+}
+
+/* ---------- VIEWS ---------- */
+const VIEWS = { home: $('#home'), dashboard: $('#dashboard'), form: $('#formView'), preview: $('#previewView'), about: $('#about') };
+function showView(name) {
+  for (const k in VIEWS) VIEWS[k].classList.toggle('active', k === name);
+  $$('.h-nav button').forEach(b => {
+    const t = b.getAttribute('data-nav');
+    b.classList.toggle('active', t === name || (name === 'form' && t === 'dashboard') || (name === 'preview' && t === 'dashboard'));
+  });
+  window.scrollTo({top:0, behavior:'instant'});
+}
+
+/* ---------- THEME ---------- */
+function applyTheme(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  try { localStorage.setItem(KEY_THEME, t); } catch(e){}
+  updateThemeIcon();
+}
+function updateThemeIcon() {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  const s=$('#iconSun'), m=$('#iconMoon');
+  if (s) s.style.display = isDark ? 'block' : 'none';
+  if (m) m.style.display = isDark ? 'none' : 'block';
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', isDark ? '#0b1220' : '#0a2342');
+}
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme');
+  applyTheme(cur === 'dark' ? 'light' : 'dark');
+}
+
+/* ---------- LOCAL STORAGE ---------- */
+function getReports() { try { const r = localStorage.getItem(KEY_REPORTS); return r ? JSON.parse(r) : []; } catch(e){ return []; } }
+function setReports(list) { try { localStorage.setItem(KEY_REPORTS, JSON.stringify(list)); } catch(e){ toast('Storage error'); } }
+function getReportName() { return (state.data.socio_name || '').trim() || 'Untitled Case Report'; }
+function formatDate(ts) {
+  if (!ts) return '';
+  const d = new Date(ts), diff = Date.now() - d;
+  const min = Math.floor(diff/60000);
+  if (min < 1) return 'Just now';
+  if (min < 60) return min + ' min ago';
+  const hr = Math.floor(min/60);
+  if (hr < 24) return hr + ' hr ago';
+  const days = Math.floor(hr/24);
+  if (days < 7) return days + ' day' + (days>1?'s':'') + ' ago';
+  return d.toLocaleDateString('en-GB', {day:'2-digit',month:'short',year:'numeric'});
+}
+function makeId() { return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+
+/* ---------- DASHBOARD ---------- */
+let searchTerm = '';
+function renderDashboard() {
+  const list = getReports();
+  const grid = $('#reportsGrid'), empty = $('#emptyState');
+  const filtered = searchTerm ? list.filter(r => (r.name||'').toLowerCase().includes(searchTerm.toLowerCase())) : list;
+  
+  if (list.length === 0) { grid.innerHTML=''; empty.style.display='block'; return; }
+  empty.style.display='none';
+  
+  grid.innerHTML = filtered.slice().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).map(r => `
+    <div class="report-card">
+      <h3>${escHtml(r.name||'Untitled')}</h3>
+      <div class="meta">Updated ${escHtml(formatDate(r.updatedAt))}</div>
+      <div class="actions">
+        <button data-action="view" data-id="${escAttr(r.id)}">View</button>
+        <button data-action="edit" data-id="${escAttr(r.id)}">Edit</button>
+        <div class="dropdown" data-id="${escAttr(r.id)}">
+          <button class="dropbtn">Download ▾</button>
+          <div class="dropdown-content">
+            <button data-action="dl-word" data-id="${escAttr(r.id)}">Word</button>
+            <button data-action="dl-json" data-id="${escAttr(r.id)}">JSON</button>
+          </div>
+        </div>
+        <button data-action="delete" data-id="${escAttr(r.id)}" class="danger">Delete</button>
+      </div>
+    </div>`).join('');
+    
+  grid.querySelectorAll('button[data-action]').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      const id = btn.getAttribute('data-id'), action = btn.getAttribute('data-action');
+      if (action==='view') viewReport(id);
+      else if (action==='edit') editReport(id);
+      else if (action==='dl-word') downloadWordReport(id);
+      else if (action==='dl-json') exportSingleJson(id);
+      else if (action==='delete') deleteReport(id);
+      if (action.startsWith('dl-')) {
+        e.stopPropagation(); 
+        const drop = btn.closest('.dropdown');
+        if (drop) drop.classList.remove('show');
+      }
+    });
+  });
+
+  grid.querySelectorAll('.dropbtn').forEach(btn => {
+    btn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      const drop = this.closest('.dropdown');
+      document.querySelectorAll('.dropdown').forEach(d => { if(d !== drop) d.classList.remove('show'); });
+      drop.classList.toggle('show');
+    });
+  });
+}
+
+document.addEventListener('click', () => {
+  document.querySelectorAll('.dropdown').forEach(d => d.classList.remove('show'));
+});
+
+function viewReport(id) {
+  const r = getReports().find(x => x.id === id);
+  if (!r) return;
+  currentPreviewData = {data:r.data||{}, chronoEntries:r.chronoEntries||[], associatedSymptoms:r.associatedSymptoms||[], siblings:r.siblings||[], genogramDataUrl:r.genogramDataUrl||null, name: r.name || 'Case Report'};
+  $('#reportBody').innerHTML = buildReportHtml(currentPreviewData);
+  isPreviewFromDashboard = true;
+  showView('preview');
+}
+
+function editReport(id) {
+  const r = getReports().find(x => x.id === id);
+  if (!r) return;
+  applyState({
+    data:r.data||{}, chronoEntries:r.chronoEntries||[], associatedSymptoms:r.associatedSymptoms||[], 
+    siblings:r.siblings||[], genogramDataUrl:r.genogramDataUrl||null, genogramData:r.genogramData||null, 
+    currentSectionIndex:0, reportId:r.id
+  });
+  state.currentSectionIndex = 0; state.dirty = false;
+  renderForm(); showView('form');
+  $('#formTitle').textContent = r.name || 'Case Report';
+  updateSaveIndicator();
+}
+
+async function deleteReport(id) {
+  const ok = await Modal.confirm('Delete report?', 'This permanently removes the local copy. It cannot be undone.', {okText:'Delete', danger:true});
+  if (!ok) return;
+  setReports(getReports().filter(x => x.id !== id));
+  if (state.reportId === id) state.reportId = null;
+  renderDashboard(); toast('Deleted');
+}
+
+async function downloadWordReport(id) {
+  const r = getReports().find(x => x.id === id);
+  if (!r) return;
+  await generateAndDownloadDocx({data:r.data||{}, chronoEntries:r.chronoEntries||[], associatedSymptoms:r.associatedSymptoms||[], siblings:r.siblings||[], genogramDataUrl:r.genogramDataUrl||null}, r.name || 'Case Report');
+}
+
+function exportSingleJson(id) {
+  const r = getReports().find(x => x.id === id);
+  if (!r) return;
+  const payload = {format:'acrs-single-report', version:6, exportedAt:new Date().toISOString(), report:r};
+  const blob = new Blob([JSON.stringify(payload,null,2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = (r.name||'Case_Report').replace(/[^\w\s\-]/g,'').replace(/\s+/g,'_') + '.json';
+  a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
+  toast('Report JSON exported');
+}
+
+/* ---------- BACKUP ---------- */
+$('#btnBackupAll').addEventListener('click', () => {
+  const payload = {format:'acrs-backup', version:6, exportedAt:new Date().toISOString(), reports:getReports()};
+  const blob = new Blob([JSON.stringify(payload,null,2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'acrs-backup-' + new Date().toISOString().slice(0,10) + '.json';
+  a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
+  toast('Backup downloaded');
+});
+$('#btnRestoreAll').addEventListener('click', () => $('#restoreInput').click());
+$('#restoreInput').addEventListener('change', e => {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async ev => {
+    try {
+      const parsed = JSON.parse(ev.target.result);
+      const reports = Array.isArray(parsed) ? parsed : (parsed.reports||[]);
+      if (!reports.length) throw new Error('No data in file');
+      const ok = await Modal.confirm('Import backup?', 'Merges into existing data. Duplicates skipped.', {okText:'Import'});
+      if (!ok) return;
+      const existing = getReports();
+      const ids = new Set(existing.map(r => r.id));
+      setReports(existing.concat(reports.filter(r => r && r.id && !ids.has(r.id))));
+      renderDashboard(); toast('Imported');
+    } catch(err) { toast('Import failed: ' + err.message); }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+});
+
+/* ---------- STATE HELPERS ---------- */
+function collectState() { return {data:state.data, chronoEntries:state.chronoEntries, associatedSymptoms:state.associatedSymptoms, siblings:state.siblings, genogramDataUrl:state.genogramDataUrl, genogramData:state.genogramData, currentSectionIndex:state.currentSectionIndex, reportId:state.reportId}; }
+function applyState(saved) {
+  state.data = saved.data || {};
+  state.chronoEntries = Array.isArray(saved.chronoEntries) ? saved.chronoEntries : [];
+  state.associatedSymptoms = Array.isArray(saved.associatedSymptoms) ? saved.associatedSymptoms : [];
+  state.siblings = Array.isArray(saved.siblings) ? saved.siblings : [];
+  state.genogramDataUrl = saved.genogramDataUrl || null;
+  state.genogramData = saved.genogramData || null;
+  state.currentSectionIndex = saved.currentSectionIndex || 0;
+  state.reportId = saved.reportId || null;
+  state.sectionDefs = buildSectionDefs();
+}
+function isEmptyState() {
+  if (state.chronoEntries.some(e => e && (e.period || e.description))) return false;
+  if (state.associatedSymptoms.some(s => typeof s === 'string' && s.trim())) return false;
+  if (state.siblings.some(s => s && ((s.name && String(s.name).trim()) || (s.relationship && String(s.relationship).trim())))) return false;
+  if (state.genogramDataUrl) return false;
+  return !Object.keys(state.data).some(k => { if (k==='__init') return false; const v=state.data[k]; return v!=null && String(v).trim()!==''; });
+}
+
+/* ---------- AUTOSAVE ---------- */
+function startAutosave() {
+  setInterval(() => {
+    if ($('#formView').classList.contains('active') && state.dirty && !isEmptyState()) {
+      saveReport(true); // silent save
+      
+      const statusEl = $('#autosaveStatus');
+      if(statusEl) {
+        statusEl.classList.add('show');
+        statusEl.innerHTML = '✓ Auto-saved';
+        setTimeout(() => {
+           statusEl.classList.remove('show');
+           statusEl.innerHTML = '<span class="pulse"></span> Auto-saving...';
+        }, 2000);
+      }
+    }
+  }, AUTOSAVE_INTERVAL_MS);
+}
+
+/* ---------- FORM ---------- */
+function isSectionFilled(s) { return s && s.fields.length && s.fields.some(f => fieldHasData(f, state.data, state)); }
+function updateProgress() {
+  const total = state.sectionDefs.length;
+  const filled = state.sectionDefs.filter(isSectionFilled).length;
+  const pct = total>0 ? Math.round(filled/total*100) : 0;
+  $('#progressLabel').textContent = `${filled} of ${total} sections filled`;
+  $('#progressFill').style.width = pct + '%';
+  $$('#sectionNav button').forEach((b,i) => {
+    const dot = b.querySelector('.dot');
+    if (dot) dot.style.display = isSectionFilled(state.sectionDefs[i]) ? 'inline-block' : 'none';
+    b.classList.toggle('filled', isSectionFilled(state.sectionDefs[i]));
+  });
+}
+function markDirty() { state.dirty = true; updateSaveIndicator(); }
+function updateSaveIndicator() {
+  const el = $('#saveIndicator'); if (!el) return;
+  const icon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>`;
+  if (state.dirty) {
+    el.className = 'save-indicator dirty';
+    el.innerHTML = icon + ' Unsaved';
+  } else if (state.reportId) {
+    el.className = 'save-indicator saved';
+    el.innerHTML = icon + ' Saved';
+  } else {
+    el.className = 'save-indicator';
+    el.innerHTML = '';
+  }
+}
+
+function renderForm() {
+  const nav = $('#sectionNav'), panels = $('#sectionPanels');
+  nav.innerHTML=''; panels.innerHTML='';
+  state.sectionDefs.forEach((section, idx) => {
+    const btn = document.createElement('button');
+    btn.type='button'; btn.tabIndex=-1;
+    btn.classList.toggle('active', idx===state.currentSectionIndex);
+    btn.innerHTML = `<span class="dot"></span><span>${escHtml(section.title)}</span>`;
+    btn.addEventListener('click', () => goToSection(idx, false));
+    nav.appendChild(btn);
+    const panel = document.createElement('div');
+    panel.className = 'section-panel' + (idx===state.currentSectionIndex?' active':'');
+    const h3 = document.createElement('h3'); h3.textContent = section.title; panel.appendChild(h3);
+    if (section.description) { const d = document.createElement('p'); d.className='desc'; d.textContent = section.description; panel.appendChild(d); }
+    if (section.fields.length) {
+      const grid = document.createElement('div'); grid.className='field-grid';
+      section.fields.forEach(f => grid.appendChild(createFieldEl(f)));
+      panel.appendChild(grid);
+    }
+    panels.appendChild(panel);
+  });
+  updateFooter(); updateProgress();
+}
+
+function createFieldEl(field) {
+  if (!field) return document.createElement('div');
+  if (field.type==='subheading') { const h=document.createElement('div'); h.className='subheading'; h.textContent=field.title; return h; }
+  if (field.type==='chrono') return createChronoEl(field);
+  if (field.type==='bullets') return createBulletsEl(field);
+  if (field.type==='siblings') return createSiblingsEl(field);
+  if (field.type==='genogram') return createGenogramEl(field);
+  const wrap = document.createElement('div');
+  wrap.className = 'field' + (field.type==='textarea'?' full':'');
+  const label = document.createElement('label'); label.textContent = field.label; label.setAttribute('for', field.key);
+  wrap.appendChild(label);
+  let input;
+  if (field.type==='textarea') input = document.createElement('textarea');
+  else if (field.type==='select') {
+    input = document.createElement('select');
+    (field.options||[]).forEach(opt => { const o=document.createElement('option'); o.value=opt; o.textContent=opt||'—'; input.appendChild(o); });
+  } else {
+    input = document.createElement('input'); input.type = field.type || 'text';
+    if (field.min !== undefined) input.min = field.min;
+    if (field.max !== undefined) input.max = field.max;
+  }
+  input.id = field.key; input.name = field.key;
+  if (state.data[field.key] !== undefined) input.value = state.data[field.key];
+  input.addEventListener('input', () => { state.data[field.key] = input.value; markDirty(); updateProgress(); });
+  wrap.appendChild(input);
+  return wrap;
+}
+function createChronoEl(field) {
+  const wrap = document.createElement('div'); wrap.className='field full';
+  const label = document.createElement('label'); label.textContent = field.label; wrap.appendChild(label);
+  const list = document.createElement('div');
+  function render() {
+    list.innerHTML = '';
+    state.chronoEntries.forEach((entry, idx) => {
+      const row = document.createElement('div'); row.className='repeat-entry';
+      const p = document.createElement('input'); p.type='text'; p.placeholder='Period'; p.value = entry.period||'';
+      p.addEventListener('input', () => { state.chronoEntries[idx].period = p.value; markDirty(); updateProgress(); });
+      const d = document.createElement('textarea'); d.placeholder='Description'; d.value = entry.description||'';
+      d.addEventListener('input', () => { state.chronoEntries[idx].description = d.value; markDirty(); updateProgress(); });
+      const rm = document.createElement('button'); rm.type='button'; rm.className='rm'; rm.textContent='Remove'; rm.tabIndex=-1;
+      rm.addEventListener('click', () => { state.chronoEntries.splice(idx,1); markDirty(); render(); updateProgress(); });
+      row.append(p, d, rm); list.appendChild(row);
+    });
+  }
+  const add = document.createElement('button'); add.type='button'; add.className='btn-add'; add.textContent='+ Add entry'; add.tabIndex=-1;
+  add.addEventListener('click', () => { state.chronoEntries.push({period:'',description:''}); markDirty(); render(); });
+  wrap.appendChild(list); wrap.appendChild(add); render();
+  return wrap;
+}
+function createBulletsEl(field) {
+  const wrap = document.createElement('div'); wrap.className='field full';
+  const label = document.createElement('label'); label.textContent = field.label; wrap.appendChild(label);
+  const list = document.createElement('div');
+  function render() {
+    list.innerHTML = '';
+    state.associatedSymptoms.forEach((entry, idx) => {
+      const row = document.createElement('div'); row.className='repeat-entry';
+      const inp = document.createElement('input'); inp.type='text'; inp.style.flex='1 1 auto'; inp.placeholder='Item'; inp.value = entry||'';
+      inp.addEventListener('input', () => { state.associatedSymptoms[idx] = inp.value; markDirty(); updateProgress(); });
+      const rm = document.createElement('button'); rm.type='button'; rm.className='rm'; rm.textContent='Remove'; rm.tabIndex=-1;
+      rm.addEventListener('click', () => { state.associatedSymptoms.splice(idx,1); markDirty(); render(); updateProgress(); });
+      row.append(inp, rm); list.appendChild(row);
+    });
+  }
+  const add = document.createElement('button'); add.type='button'; add.className='btn-add'; add.textContent='+ Add item'; add.tabIndex=-1;
+  add.addEventListener('click', () => { state.associatedSymptoms.push(''); markDirty(); render(); });
+  wrap.appendChild(list); wrap.appendChild(add); render();
+  return wrap;
+}
+function createSiblingsEl(field) {
+  const wrap = document.createElement('div'); wrap.className='field full';
+  const label = document.createElement('label'); label.textContent = field.label; wrap.appendChild(label);
+  const list = document.createElement('div');
+  function render() {
+    list.innerHTML = '';
+    state.siblings.forEach((entry, idx) => {
+      const row = document.createElement('div'); row.className='repeat-entry siblings-row';
+      const n = document.createElement('input'); n.type='text'; n.placeholder='e.g. Brother (older)'; n.value = entry.name||'';
+      n.addEventListener('input', () => { state.siblings[idx].name = n.value; markDirty(); updateProgress(); });
+      const r = document.createElement('textarea'); r.placeholder='Relationship'; r.value = entry.relationship||'';
+      r.addEventListener('input', () => { state.siblings[idx].relationship = r.value; markDirty(); updateProgress(); });
+      const rm = document.createElement('button'); rm.type='button'; rm.className='rm'; rm.textContent='Remove'; rm.tabIndex=-1;
+      rm.addEventListener('click', () => { state.siblings.splice(idx,1); markDirty(); render(); updateProgress(); });
+      row.append(n, r, rm); list.appendChild(row);
+    });
+  }
+  const add = document.createElement('button'); add.type='button'; add.className='btn-add'; add.textContent='+ Add sibling'; add.tabIndex=-1;
+  add.addEventListener('click', () => { state.siblings.push({name:'', relationship:''}); markDirty(); render(); });
+  wrap.appendChild(list); wrap.appendChild(add); render();
+  return wrap;
+}
+function createGenogramEl(field) {
+  const wrap = document.createElement('div'); wrap.className='field full';
+  const label = document.createElement('label'); label.textContent = field.label; wrap.appendChild(label);
+  
+  const input = document.createElement('input'); input.type='file'; input.accept='image/*';
+  
+  const btnGeno = document.createElement('button');
+  btnGeno.type = 'button';
+  btnGeno.className = 'btn-add';
+  btnGeno.textContent = state.genogramDataUrl ? '✎ Edit Genogram' : 'Create Genogram';
+  btnGeno.style.marginTop = '0.5rem';
+  btnGeno.addEventListener('click', () => {
+    document.getElementById('genogramModal').classList.add('active');
+    const iframe = document.getElementById('genogramIframe');
+    // If iframe is already loaded and we just want to reopen, we can just send init message again.
+    // But to be safe, we reload the srcdoc to ensure a clean state, and pass the current state.
+    iframe.srcdoc = document.getElementById('geno-template').innerHTML;
+  });
+
+  const preview = document.createElement('div'); preview.className='genogram-preview';
+  function show() {
+    preview.innerHTML = '';
+    if (state.genogramDataUrl) {
+      const img = document.createElement('img'); img.src = state.genogramDataUrl; preview.appendChild(img);
+      const rm = document.createElement('button'); rm.type='button'; rm.textContent='Remove image'; rm.tabIndex=-1;
+      rm.addEventListener('click', () => { state.genogramDataUrl=null; state.genogramData=null; input.value=''; markDirty(); show(); updateProgress(); });
+      preview.appendChild(rm);
+    }
+  }
+  input.addEventListener('change', () => {
+    const file = input.files[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => { state.genogramDataUrl = e.target.result; state.genogramData = null; markDirty(); show(); updateProgress(); };
+    reader.readAsDataURL(file);
+  });
+  
+  wrap.appendChild(input);
+  wrap.appendChild(btnGeno);
+  wrap.appendChild(preview);
+  show();
+  return wrap;
+}
+function goToSection(idx, focusFirst) {
+  if (idx<0 || idx>=state.sectionDefs.length) return;
+  state.currentSectionIndex = idx;
+  $$('.section-panel').forEach((p,i) => p.classList.toggle('active', i===idx));
+  $$('#sectionNav button').forEach((b,i) => b.classList.toggle('active', i===idx));
+  updateFooter();
+  if (focusFirst) {
+    const panel = $$('.section-panel')[idx];
+    const first = panel && panel.querySelector('input, textarea, select');
+    if (first) setTimeout(() => first.focus(), 30);
+  }
+}
+function updateFooter() {
+  const isLast = state.currentSectionIndex === state.sectionDefs.length - 1;
+  const nextBtn = $('#btnNext');
+  nextBtn.textContent = isLast ? 'Create Report' : 'Next →';
+  nextBtn.classList.toggle('create', isLast);
+  $('#btnPrev').disabled = state.currentSectionIndex === 0;
+}
+
+/* ---------- SAVE ---------- */
+function saveReport(isSilent = false) {
+  if (isEmptyState()) { if(!isSilent) toast('Fill in some fields first.'); return; }
+  const list = getReports();
+  const name = getReportName();
+  const now = Date.now();
+  let id = state.reportId;
+  
+  if (id) {
+    const idx = list.findIndex(x => x.id === id);
+    if (idx >= 0) {
+      list[idx] = Object.assign({}, list[idx], {name, updatedAt: now, data: state.data, chronoEntries: state.chronoEntries, associatedSymptoms: state.associatedSymptoms, siblings: state.siblings, genogramDataUrl: state.genogramDataUrl, genogramData: state.genogramData});
+      setReports(list);
+    }
+  } else {
+    id = makeId();
+    list.unshift({id, name, createdAt: now, updatedAt: now, data: state.data, chronoEntries: state.chronoEntries, associatedSymptoms: state.associatedSymptoms, siblings: state.siblings, genogramDataUrl: state.genogramDataUrl, genogramData: state.genogramData});
+    setReports(list);
+    state.reportId = id;
+  }
+  
+  state.dirty = false; updateSaveIndicator();
+  $('#formTitle').textContent = name;
+  
+  if (!isSilent) {
+    toast('Report saved to this device');
+    renderDashboard(); 
+  }
+}
+
+/* ---------- PREVIEW / EXPORTS ---------- */
+function buildReportHtml(reportData) {
+  const d = reportData.data || {};
+  const parts = ['<div class="report-title">Case Report and MSE</div>'];
+  state.sectionDefs.forEach(section => {
+    if (!section.fields.some(f => fieldHasData(f, d, reportData))) return;
+    parts.push(`<h1>${escHtml(section.title)}</h1>`);
+    section.fields.forEach(field => {
+      if (field.type==='subheading') { parts.push(`<h3>${escHtml(field.title)}</h3>`); return; }
+      if (field.type==='chrono') {
+        const items = (reportData.chronoEntries||[]).filter(e => e && (e.period || e.description));
+        if (items.length) { parts.push('<ul>'); items.forEach(e => { const t = (e.period?e.period+' - ':'')+(e.description||''); if (t.trim()) parts.push(`<li>${escHtml(t.trim())}</li>`); }); parts.push('</ul>'); }
+        return;
+      }
+      if (field.type==='bullets') {
+        const items = (reportData.associatedSymptoms||[]).filter(s => typeof s==='string' && s.trim());
+        if (items.length) { parts.push('<ul>'); items.forEach(s => parts.push(`<li>${escHtml(s.trim())}</li>`)); parts.push('</ul>'); }
+        return;
+      }
+      if (field.type==='siblings') {
+        const items = (reportData.siblings||[]).filter(s => s && ((s.name && String(s.name).trim()) || (s.relationship && String(s.relationship).trim())));
+        if (items.length) { parts.push('<ul>'); items.forEach(s => { const n = (s.name||'').trim()||'Sibling'; const r = (s.relationship||'').trim(); parts.push(`<li>${escHtml(r?n+': '+r:n)}</li>`); }); parts.push('</ul>'); }
+        return;
+      }
+      if (field.type==='genogram') {
+        if (reportData.genogramDataUrl) {
+          parts.push(`<p class="field-line"><span class="label">${escHtml(field.label)}:</span></p>`);
+          parts.push(`<img src="${reportData.genogramDataUrl}" class="genogram-img" alt="Genogram">`);
+        }
+        return;
+      }
+      const val = d[field.key];
+      if (!val || !String(val).trim()) return;
+      parts.push(`<p class="field-line"><span class="label">${escHtml(field.label)}:</span> ${escHtml(String(val))}</p>`);
+    });
+  });
+  return parts.join('\n');
+}
+
+function openPreview() {
+  if (isEmptyState()) { toast('Fill in some fields first.'); return; }
+  saveReport(true); 
+  currentPreviewData = {data:state.data, chronoEntries:state.chronoEntries, associatedSymptoms:state.associatedSymptoms, siblings:state.siblings, genogramDataUrl:state.genogramDataUrl, name: getReportName()};
+  $('#reportBody').innerHTML = buildReportHtml(currentPreviewData);
+  isPreviewFromDashboard = false;
+  showView('preview');
+}
+
+async function generateAndDownloadDocx(reportData, docName) {
+  try {
+    const bytes = await Docx.generate(reportData, state.sectionDefs);
+    const blob = new Blob([bytes], {type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const safe = (docName||'Case Report').replace(/[^\w\s\-]/g,'').replace(/\s+/g,'_').slice(0,60)||'Case_Report';
+    a.href = url; a.download = safe + '.docx'; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast('Word document downloaded');
+  } catch(e) { console.error('DOCX error:', e); toast('DOCX failed: ' + e.message); }
+}
+
+/* ---------- UTILS ---------- */
+function escHtml(s) { return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+function escAttr(s) { return escHtml(s); }
+let toastTimer = null;
+function toast(msg) { const el = $('#toast'); el.textContent = msg; el.classList.add('show'); if (toastTimer) clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2600); }
+function fieldHasData(field, d, reportData) {
+  if (!field) return false;
+  if (field.type==='chrono') return (reportData.chronoEntries||[]).some(e => e && (e.period||e.description));
+  if (field.type==='bullets') return (reportData.associatedSymptoms||[]).some(s => typeof s==='string' && s.trim());
+  if (field.type==='siblings') return (reportData.siblings||[]).some(s => s && ((s.name && String(s.name).trim()) || (s.relationship && String(s.relationship).trim())));
+  if (field.type==='genogram') return !!reportData.genogramDataUrl;
+  if (field.type==='subheading') return false;
+  return d[field.key] && String(d[field.key]).trim();
+}
+
+/* ---------- ZIP + DOCX ---------- */
+const Zip = (() => {
+  let crcTable=null;
+  function buildCRC(){crcTable=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);crcTable[n]=c;}}
+  function crc32(b){if(!crcTable)buildCRC();let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=(c>>>8)^crcTable[(c^b[i])&0xFF];return (c^0xFFFFFFFF)>>>0;}
+  function create(files){
+    const clean=[];
+    for(const raw of files){if(!raw||typeof raw.name!=='string'||!raw.name)continue;let d=raw.data;if(d==null)continue;if(!(d instanceof Uint8Array))d=new TextEncoder().encode(String(d));clean.push({name:raw.name,data:d});}
+    if(!clean.length)throw new Error('No files');
+    const chunks=[],central=[];let offset=0;
+    for(const file of clean){
+      const nb=new TextEncoder().encode(file.name),data=file.data,crc=crc32(data),size=data.length;
+      const lh=new Uint8Array(30+nb.length),lv=new DataView(lh.buffer);
+      lv.setUint32(0,0x04034b50,true);lv.setUint16(4,20,true);lv.setUint16(6,0x0800,true);lv.setUint16(8,0,true);
+      lv.setUint16(10,0,true);lv.setUint16(12,0,true);lv.setUint32(14,crc,true);lv.setUint32(18,size,true);lv.setUint32(22,size,true);
+      lv.setUint16(26,nb.length,true);lv.setUint16(28,0,true);lh.set(nb,30);
+      chunks.push(lh,data);
+      const cdh=new Uint8Array(46+nb.length),cv=new DataView(cdh.buffer);
+      cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);cv.setUint16(8,0x0800,true);
+      cv.setUint16(10,0,true);cv.setUint16(12,0,true);cv.setUint16(14,0,true);cv.setUint32(16,crc,true);cv.setUint32(20,size,true);cv.setUint32(24,size,true);
+      cv.setUint16(28,nb.length,true);cv.setUint16(30,0,true);cv.setUint16(32,0,true);cv.setUint16(34,0,true);cv.setUint16(36,0,true);
+      cv.setUint32(38,0,true);cv.setUint32(42,offset,true);cdh.set(nb,46);
+      central.push(cdh);offset+=lh.length+data.length;
+    }
+    const cdStart=offset;let cdSize=0;
+    for(const c of central){chunks.push(c);cdSize+=c.length;}
+    const eocd=new Uint8Array(22),ev=new DataView(eocd.buffer);
+    ev.setUint32(0,0x06054b50,true);ev.setUint16(4,0,true);ev.setUint16(6,0,true);
+    ev.setUint16(8,clean.length,true);ev.setUint16(10,clean.length,true);
+    ev.setUint32(12,cdSize,true);ev.setUint32(16,cdStart,true);ev.setUint16(20,0,true);
+    chunks.push(eocd);
+    let total=0;for(const c of chunks)total+=c.length;
+    const out=new Uint8Array(total);let p=0;for(const c of chunks){out.set(c,p);p+=c.length;}
+    return out;
+  }
+  return {create};
+})();
+
+const Docx = (() => {
+  function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');}
+  async function generate(reportData, sectionDefs) {
+    const d = reportData.data || {};
+    const blocks = [];
+    
+    // Main Title (14pt bold, centered)
+    blocks.push(`<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:after="240" w:line="360" w:lineRule="auto"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/><w:b/><w:sz w:val="28"/><w:szCs w:val="28"/></w:rPr><w:t>Case Report and MSE</w:t></w:r></w:p>`);
+    
+    let imgBytes=null,imgExt='png';
+    if (reportData.genogramDataUrl) {
+      try {
+        const i = reportData.genogramDataUrl.indexOf(',');
+        const header = reportData.genogramDataUrl.substring(0,i);
+        const b64 = reportData.genogramDataUrl.substring(i+1);
+        const mime = (header.match(/data:([^;]+)/)||[])[1]||'image/png';
+        if (mime.includes('jpeg')||mime.includes('jpg')) imgExt='jpg';
+        const bin = atob(b64); const bytes = new Uint8Array(bin.length);
+        for (let j=0;j<bin.length;j++) bytes[j]=bin.charCodeAt(j);
+        imgBytes = bytes;
+      } catch(e) { console.warn('Genogram skipped:', e); }
+    }
+
+    let isFirstSection = true;
+
+    for (const section of sectionDefs) {
+      if (!section.fields.some(f => fieldHasData(f, d, reportData))) continue;
+      
+      // 1 empty paragraph between sections for spacing
+      if (!isFirstSection) {
+        blocks.push(`<w:p><w:pPr><w:spacing w:after="0" w:line="360" w:lineRule="auto"/></w:pPr></w:p>`);
+      }
+      isFirstSection = false;
+
+      // Section Heading (14pt bold, left aligned, keepNext)
+      blocks.push(`<w:p><w:pPr><w:keepNext/><w:jc w:val="left"/><w:spacing w:before="240" w:after="120" w:line="360" w:lineRule="auto"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/><w:b/><w:sz w:val="28"/><w:szCs w:val="28"/></w:rPr><w:t>${esc(section.title)}</w:t></w:r></w:p>`);
+
+      let lastSubheading = '';
+
+      for (const field of section.fields) {
+        if (field.type === 'subheading') {
+          lastSubheading = field.title;
+          // Subheading (12pt bold italic, left aligned, keepNext)
+          blocks.push(`<w:p><w:pPr><w:keepNext/><w:jc w:val="left"/><w:spacing w:before="180" w:after="80" w:line="360" w:lineRule="auto"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/><w:b/><w:i/><w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr><w:t>${esc(field.title)}</w:t></w:r></w:p>`);
+          continue;
+        }
+
+        // Skip label if it matches the preceding subheading
+        let showLabel = true;
+        if (lastSubheading && field.label.toLowerCase().trim() === lastSubheading.toLowerCase().trim()) {
+          showLabel = false;
+        }
+
+        if (field.type==='chrono') {
+          const items = (reportData.chronoEntries||[]).filter(e => e && (e.period || e.description));
+          items.forEach(e => {
+            const txt = (e.period?e.period+' - ':'')+(e.description||'');
+            if (txt.trim()) {
+              blocks.push(`<w:p><w:pPr><w:jc w:val="left"/><w:spacing w:after="60" w:line="360" w:lineRule="auto"/><w:ind w:left="720" w:hanging="360"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/><w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr><w:t>• ${esc(txt.trim())}</w:t></w:r></w:p>`);
+            }
+          });
+          continue;
+        }
+        if (field.type==='bullets') {
+          const items = (reportData.associatedSymptoms||[]).filter(s => typeof s==='string' && s.trim());
+          items.forEach(s => {
+            blocks.push(`<w:p><w:pPr><w:jc w:val="left"/><w:spacing w:after="60" w:line="360" w:lineRule="auto"/><w:ind w:left="720" w:hanging="360"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/><w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr><w:t>• ${esc(s.trim())}</w:t></w:r></w:p>`);
+          });
+          continue;
+        }
+        if (field.type==='siblings') {
+          const items = (reportData.siblings||[]).filter(s => s && ((s.name && String(s.name).trim()) || (s.relationship && String(s.relationship).trim())));
+          items.forEach(s => {
+            const n=(s.name||'').trim()||'Sibling';
+            const r=(s.relationship||'').trim();
+            const txt = r ? n+': '+r : n;
+            blocks.push(`<w:p><w:pPr><w:jc w:val="left"/><w:spacing w:after="60" w:line="360" w:lineRule="auto"/><w:ind w:left="720" w:hanging="360"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/><w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr><w:t>• ${esc(txt)}</w:t></w:r></w:p>`);
+          });
+          continue;
+        }
+        if (field.type==='genogram') {
+          if (imgBytes) {
+            if (showLabel) {
+              blocks.push(`<w:p><w:pPr><w:keepNext/><w:jc w:val="left"/><w:spacing w:after="0" w:line="360" w:lineRule="auto"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/><w:b/><w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr><w:t>${esc(field.label)}:</w:t></w:r></w:p>`);
+            }
+            blocks.push(`<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:after="120"/></w:pPr><w:r><w:drawing><wp:inline><wp:extent cx="5000000" cy="3000000"/><wp:docPr id="1" name="Picture 1"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="1" name="Picture 1"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rId1"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="5000000" cy="3000000"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`);
+          }
+          continue;
+        }
+        const val = d[field.key];
+        if (!val || !String(val).trim()) continue;
+
+        // For textareas: Heading left aligned, body text justified
+        if (field.type === 'textarea') {
+          if (showLabel) {
+            blocks.push(`<w:p><w:pPr><w:keepNext/><w:jc w:val="left"/><w:spacing w:after="0" w:line="360" w:lineRule="auto"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/><w:b/><w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr><w:t>${esc(field.label)}:</w:t></w:r></w:p>`);
+          }
+          blocks.push(`<w:p><w:pPr><w:jc w:val="both"/><w:spacing w:after="120" w:line="360" w:lineRule="auto"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/><w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr><w:t xml:space="preserve">${esc(String(val))}</w:t></w:r></w:p>`);
+        } else {
+          // Short fields: Left aligned
+          let runs = '';
+          if (showLabel) {
+            runs += `<w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/><w:b/><w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr><w:t xml:space="preserve">${esc(field.label)}: </w:t></w:r>`;
+          }
+          runs += `<w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/><w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr><w:t xml:space="preserve">${esc(String(val))}</w:t></w:r>`;
+          blocks.push(`<w:p><w:pPr><w:jc w:val="left"/><w:spacing w:after="120" w:line="360" w:lineRule="auto"/></w:pPr>${runs}</w:p>`);
+        }
+      }
+    }
+    
+    const files = [];
+    const addFile = (name, data) => { files.push({name, data: data instanceof Uint8Array ? data : new TextEncoder().encode(String(data))}); };
+    
+    const documentXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><w:body>${blocks.join('\n')}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440"/></w:sectPr></w:body></w:document>`;
+    
+    const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/><w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="360" w:lineRule="auto"/><w:jc w:val="both"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/><w:sz w:val="24"/></w:rPr></w:style></w:styles>`;
+    
+    addFile('[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="jpg" ContentType="image/jpeg"/><Default Extension="jpeg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>`);
+    addFile('_rels/.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`);
+    addFile('word/document.xml', documentXml);
+    addFile('word/styles.xml', stylesXml);
+    
+    if (imgBytes) {
+      addFile('word/_rels/document.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image1.${imgExt}"/></Relationships>`);
+      addFile('word/media/image1.' + imgExt, imgBytes);
+    }
+    return Zip.create(files);
+  }
+  return {generate};
+})();
+
+/* ---------- EVENTS ---------- */
+function newReport() {
+  state.data={}; state.chronoEntries=[]; state.associatedSymptoms=[]; state.siblings=[]; state.genogramDataUrl=null; state.genogramData=null;
+  state.currentSectionIndex=0; state.reportId=null; state.dirty=false;
+  state.sectionDefs = buildSectionDefs();
+  renderForm();
+  $('#formTitle').textContent = 'New Case Report';
+  updateSaveIndicator();
+  showView('form');
+}
+$('#heroNewReport').addEventListener('click', newReport);
+$('#btnNewReport').addEventListener('click', newReport);
+$('#btnEmptyNew').addEventListener('click', newReport);
+$('#heroDashboard').addEventListener('click', () => { renderDashboard(); showView('dashboard'); });
+$$('.intro-card').forEach(card => card.addEventListener('click', () => {
+  const g = card.getAttribute('data-goto');
+  if (g==='new') newReport();
+  else if (g==='dashboard') { renderDashboard(); showView('dashboard'); }
+  else if (g==='about') showView('about');
+}));
+$('#brandHome').addEventListener('click', () => showView('home'));
+$$('.h-nav button').forEach(b => b.addEventListener('click', () => {
+  const n = b.getAttribute('data-nav');
+  if (n==='home') showView('home');
+  else if (n==='dashboard') { renderDashboard(); showView('dashboard'); }
+  else if (n==='about') showView('about');
+}));
+$('#btnSaveReport').addEventListener('click', () => saveReport(false));
+$('#btnBackDash').addEventListener('click', async () => {
+  if (!isEmptyState() && state.dirty) {
+    saveReport(true); 
+  }
+  renderDashboard(); showView('dashboard');
+});
+$('#btnPrev').addEventListener('click', () => goToSection(state.currentSectionIndex - 1, false));
+$('#btnNext').addEventListener('click', () => {
+  const isLast = state.currentSectionIndex === state.sectionDefs.length - 1;
+  if (isLast) openPreview(); else goToSection(state.currentSectionIndex + 1, true);
+});
+$('#btnBackForm').addEventListener('click', () => {
+  if (isPreviewFromDashboard) {
+    isPreviewFromDashboard = false;
+    showView('dashboard');
+  } else {
+    showView('form');
+  }
+});
+$('#btnDownloadDocx').addEventListener('click', async () => {
+  if (currentPreviewData) {
+    await generateAndDownloadDocx(currentPreviewData, currentPreviewData.name);
+  }
+});
+$('#searchReports').addEventListener('input', e => { searchTerm = e.target.value.trim(); renderDashboard(); });
+document.addEventListener('keydown', e => {
+  if (!$('#formView').classList.contains('active')) return;
+  if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='s') { e.preventDefault(); saveReport(false); }
+  if ((e.ctrlKey||e.metaKey) && e.key==='Enter') {
+    e.preventDefault();
+    const isLast = state.currentSectionIndex === state.sectionDefs.length - 1;
+    if (isLast) openPreview(); else goToSection(state.currentSectionIndex + 1, true);
+  }
+});
+
+/* ---------- GENOGRAM MESSAGE HANDLER ---------- */
+window.addEventListener('message', function(event) {
+  if (event.data && event.data.type === 'geno_ready') {
+    // Send existing data to iframe when it's ready
+    const iframe = document.getElementById('genogramIframe');
+    if (iframe && iframe.contentWindow) {
+      iframe.contentWindow.postMessage({ type: 'init_genogram', data: state.genogramData }, '*');
+    }
+  } else if (event.data && event.data.type === 'genogram_upload') {
+    state.genogramDataUrl = event.data.dataUrl;
+    state.genogramData = event.data.jsonData;
+    markDirty();
+    document.getElementById('genogramModal').classList.remove('active');
+    renderForm(); // Re-render the form to show the new image in the preview
+    toast('Genogram added to report');
+  } else if (event.data && event.data.type === 'close_genogram') {
+    document.getElementById('genogramModal').classList.remove('active');
+  }
+});
+
+/* ---------- INIT ---------- */
+(function init() {
+  let savedTheme = null;
+  try { savedTheme = localStorage.getItem(KEY_THEME); } catch(e){}
+  if (!savedTheme) savedTheme = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+  applyTheme(savedTheme);
+  state.sectionDefs = buildSectionDefs();
+  fetchAuthorizedUsers().catch(() => {});
+  startAutosave();
+  console.log("Agni's Case Report Suite v7.2 ready.");
+})();
+</script>
+</body>
+</html>
